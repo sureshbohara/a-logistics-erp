@@ -1,4 +1,4 @@
-// resources/js/Components/Shared/Button.js
+// resources/js/Components/Shared/Button.jsx
 import React, { forwardRef } from 'react';
 import { cn } from '@/Utils/cn';
 import { Loader2 } from 'lucide-react';
