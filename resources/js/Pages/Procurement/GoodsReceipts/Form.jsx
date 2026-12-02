@@ -5,7 +5,7 @@ import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { Package, Save, ArrowLeft, Loader2, PackageCheck } from 'lucide-react';
-import { formatNumber } from '@/utils/date';
+import { formatNumber } from '@/Utils/date';
 import axios from 'axios';
 
 const STATUS_OPTIONS = [

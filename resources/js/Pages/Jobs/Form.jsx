@@ -6,7 +6,7 @@ import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { Briefcase, Save, ArrowLeft, Loader2, Info } from 'lucide-react';
 import { JOB_STATUS_OPTIONS, JOB_PRIORITIES, SHIPMENT_MODES, SERVICE_TYPES } from '@/constants/options';
-import { formatDate } from '@/utils/date'; 
+import { formatDate } from '@/Utils/date'; 
 
 export default function JobForm({ job = null, customers = [], branches = [], currencies = [], countries = [], employees = [] }) {
     const isEdit = !!job;

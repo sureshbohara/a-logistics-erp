@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import Modal from '@/Components/Shared/Modal';
 import Button from '@/Components/Shared/Button';
 import { Check, X } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 export default function ApprovalModal({ isOpen, onClose, action, request }) {
     const [remarks, setRemarks] = useState('');

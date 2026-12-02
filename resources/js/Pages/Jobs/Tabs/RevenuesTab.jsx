@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, DollarSign } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import RevenueModal from '../Partials/RevenueModal';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 const STATUS_STYLES = {
     pending:   'bg-amber-100 text-amber-700',
     approved:  'bg-emerald-100 text-emerald-700',

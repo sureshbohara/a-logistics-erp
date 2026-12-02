@@ -7,7 +7,7 @@ import Button from '@/Components/Shared/Button';
 import { ArrowLeftRight, Save, ArrowLeft, Loader2, Plus, Trash2, Package } from 'lucide-react';
 
 import { TRANSFER_TYPES } from '@/constants/options';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 export default function BranchTransferForm({ transfer, branches }) {
     const isEdit = !!transfer;
 

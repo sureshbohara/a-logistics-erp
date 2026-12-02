@@ -6,7 +6,7 @@ import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { FileCheck, Save, ArrowLeft, Loader2 } from 'lucide-react';
 import { CUSTOMS_STATUS_OPTIONS, DECLARATION_TYPES } from '@/constants/options';
-import { formatDate } from '@/utils/date'; 
+import { formatDate } from '@/Utils/date'; 
 
 export default function CustomsForm({ customsCase, jobs = [], customers = [], shipments = [], branches = [], countries = [], employees = [] }) {
     const isEdit = !!customsCase;

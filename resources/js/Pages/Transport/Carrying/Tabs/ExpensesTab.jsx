@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Wallet, Download } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import ExpenseModal from '../Partials/ExpenseModal';
-import { formatDisplayDate, formatNumber } from '@/utils/date';
+import { formatDisplayDate, formatNumber } from '@/Utils/date';
 
 export default function ExpensesTab({ carryingOperation, currencies = [] }) {
     const [modalOpen, setModalOpen] = useState(false);

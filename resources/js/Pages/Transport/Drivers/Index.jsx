@@ -4,7 +4,7 @@ import { Plus, Search, User } from 'lucide-react';
 import AppLayout from '@/Components/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 
 const STATUS_STYLES = {
     active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',

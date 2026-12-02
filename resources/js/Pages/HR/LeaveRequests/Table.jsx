@@ -1,5 +1,5 @@
 import { Pencil, Trash2, Check, X, Calendar } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 const STATUS_COLORS = {
     draft: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',

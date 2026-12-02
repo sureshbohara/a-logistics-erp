@@ -4,7 +4,7 @@ import { Plus, Trash2, Container, Boxes } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import ContainerModal from '../Partials/ContainerModal';
 import { CONTAINER_STATUS_COLORS } from '@/constants/options';
-import { formatNumber } from '@/utils/date';
+import { formatNumber } from '@/Utils/date';
 
 export default function ContainersTab({ shipment }) {
     const [modalOpen, setModalOpen] = useState(false);

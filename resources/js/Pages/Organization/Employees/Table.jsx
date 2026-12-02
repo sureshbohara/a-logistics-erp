@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Pencil, Trash2, User } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 const STATUS_COLORS = {
     active: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',

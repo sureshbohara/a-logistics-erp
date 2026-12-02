@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Wallet, CheckCircle } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import CostModal from '../Partials/CostModal';
-import { formatDisplayDate, formatCurrency } from '@/utils/date';
+import { formatDisplayDate, formatCurrency } from '@/Utils/date';
 import { COST_STATUS_COLORS } from '@/constants/options';
 
 export default function CostsTab({ shipment, suppliers = [], currencies = [] }) {

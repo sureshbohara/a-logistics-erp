@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Eye, Pencil, Trash2, FileCheck, User, Globe, Calendar } from 'lucide-react';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 import { CUSTOMS_STATUS_OPTIONS } from '@/constants/options';
 
 const STATUS_STYLES = {

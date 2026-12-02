@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Boxes, Package } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import PackageModal from '../Partials/PackageModal';
-import { formatNumber } from '@/utils/date';
+import { formatNumber } from '@/Utils/date';
 
 export default function PackagesTab({ shipment, hsCodes = [] }) {
     const [modalOpen, setModalOpen] = useState(false);

@@ -4,7 +4,7 @@ import Modal from '@/Components/Shared/Modal';
 import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { Save, Calendar } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 export default function AccountingPeriodFormModal({ isOpen, onClose, editing, onSuccess }) {
     const isEdit = !!editing;

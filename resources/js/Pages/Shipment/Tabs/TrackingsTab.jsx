@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Activity, MapPin, Calendar, Navigation } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import TrackingModal from '../Partials/TrackingModal';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 import { TRACKING_STATUS_COLORS } from '@/constants/options';
 
 export default function TrackingsTab({ shipment, locations = [], countries = [] }) {

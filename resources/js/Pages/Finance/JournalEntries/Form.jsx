@@ -6,7 +6,7 @@ import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { FileText, Save, ArrowLeft, Loader2 } from 'lucide-react';
 import JournalLinesEditor from '@/Components/Finance/JournalLinesEditor';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 const JE_STATUS_OPTIONS = [
     { value: 'draft', label: 'Draft' }, 

@@ -1,5 +1,5 @@
 import { Pencil, Trash2, Calendar } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 const TYPE_COLORS = { public: 'bg-blue-100 text-blue-700', festival: 'bg-purple-100 text-purple-700', company: 'bg-emerald-100 text-emerald-700', weekly: 'bg-gray-100 text-gray-700' };
 

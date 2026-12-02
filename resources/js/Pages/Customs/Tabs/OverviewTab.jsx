@@ -1,6 +1,6 @@
 import React from 'react';
 import { Building2, Calendar } from 'lucide-react';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 
 export default function OverviewTab({ customsCase }) {
     const fields = [

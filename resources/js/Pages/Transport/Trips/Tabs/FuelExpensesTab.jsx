@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Fuel, Download } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import FuelModal from '../Partials/FuelModal';
-import { formatDisplayDate, formatNumber } from '@/utils/date';
+import { formatDisplayDate, formatNumber } from '@/Utils/date';
 
 export default function FuelExpensesTab({ trip, currencies = [] }) {
     const [modalOpen, setModalOpen] = useState(false);

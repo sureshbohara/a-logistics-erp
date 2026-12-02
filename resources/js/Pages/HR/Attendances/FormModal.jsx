@@ -4,7 +4,7 @@ import Modal from '@/Components/Shared/Modal';
 import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { Save, Clock, AlertCircle } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 const STATUS_OPTIONS = [
     { value: 'present', label: 'Present' },

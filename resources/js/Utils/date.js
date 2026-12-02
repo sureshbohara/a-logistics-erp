@@ -1,4 +1,4 @@
-// resources/js/utils/date.js
+// resources/js/Utils/date.js
 export const formatDate = (date) => {
     if (!date) return '';
     

@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Users } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import AssignmentModal from '../Partials/AssignmentModal';
-import { formatNumber } from '@/utils/date';
+import { formatNumber } from '@/Utils/date';
 
 const ASSIGNMENT_STATUS_COLORS = {
     assigned: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',

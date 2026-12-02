@@ -5,7 +5,7 @@ import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
 import { ArrowLeft, ArrowLeftRight, Package, Calendar, MapPin, User, CheckCircle, Truck, Clock } from 'lucide-react';
 import { TRANSFER_TYPES, TRANSFER_STATUS_COLORS } from '@/constants/options';
-import { formatDate, formatDateTime } from '@/utils/date';
+import { formatDate, formatDateTime } from '@/Utils/date';
 
 export default function BranchTransferShow({ transfer }) {
 

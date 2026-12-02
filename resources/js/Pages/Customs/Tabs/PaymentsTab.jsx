@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Wallet, Download } from 'lucide-react'; 
 import Button from '@/Components/Shared/Button';
 import PaymentModal from '../Partials/PaymentModal';
-import { formatDisplayDate, formatNumber } from '@/utils/date';
+import { formatDisplayDate, formatNumber } from '@/Utils/date';
 
 const STATUS_STYLES = {
     pending: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',

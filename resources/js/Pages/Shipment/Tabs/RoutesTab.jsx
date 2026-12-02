@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Route as RouteIcon } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import RouteModal from '../Partials/RouteModal';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 
 export default function RoutesTab({ shipment, suppliers = [], locations = [] }) {
     const [modalOpen, setModalOpen] = useState(false);

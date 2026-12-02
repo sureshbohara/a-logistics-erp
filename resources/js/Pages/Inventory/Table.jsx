@@ -1,5 +1,5 @@
 import { Package, AlertTriangle, History } from 'lucide-react';
-import { formatNumber } from '@/utils/date';
+import { formatNumber } from '@/Utils/date';
 
 export default function InventoryTable({ items, onHistory }) {
     return (

@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, MapPin } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import StopModal from '../Partials/StopModal';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 
 const STOP_TYPE_COLORS = {
     pickup: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',

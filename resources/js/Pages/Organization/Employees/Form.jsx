@@ -6,7 +6,7 @@ import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { User, Briefcase, Save, ArrowLeft, Loader2, Camera, X, AlertCircle } from 'lucide-react';
 import { GENDER_OPTIONS, EMPLOYMENT_TYPES } from '@/constants/options';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 import { useImageUpload } from '@/hooks/useImageUpload'; 
 
 export default function EmployeeForm({ employee, branches, departments, designations, managers }) {

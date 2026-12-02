@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, FileText, Download } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import DocumentModal from '../Partials/DocumentModal';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 
 const VERIFICATION_STYLES = {
     pending: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',

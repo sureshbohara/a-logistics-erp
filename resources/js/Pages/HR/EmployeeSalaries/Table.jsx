@@ -1,5 +1,5 @@
 import { Pencil, Trash2, Banknote } from 'lucide-react';
-import { formatDate, formatCurrency } from '@/utils/date';
+import { formatDate, formatCurrency } from '@/Utils/date';
 
 const TYPE_COLORS = {
     earning: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',

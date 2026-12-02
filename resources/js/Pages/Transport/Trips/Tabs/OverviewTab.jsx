@@ -1,6 +1,6 @@
 import React from 'react';
 import { Calendar, Truck } from 'lucide-react';
-import { formatDisplayDate, formatNumber } from '@/utils/date';
+import { formatDisplayDate, formatNumber } from '@/Utils/date';
 
 export default function OverviewTab({ trip }) {
     const details = [

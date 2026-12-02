@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, ClipboardList } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import DeclarationModal from '../Partials/DeclarationModal';
-import { formatDisplayDate, formatNumber } from '@/utils/date';
+import { formatDisplayDate, formatNumber } from '@/Utils/date';
 
 const STATUS_STYLES = {
     draft: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',

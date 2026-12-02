@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Scale } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import DutyTaxModal from '../Partials/DutyTaxModal';
-import { formatNumber } from '@/utils/date';
+import { formatNumber } from '@/Utils/date';
 
 
 export default function DutyTaxesTab({ customsCase, currencies = [], hsCodes = [] }) {

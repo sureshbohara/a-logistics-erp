@@ -5,7 +5,7 @@ import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { Plus, Trash2, Save, ArrowLeft, Loader2 } from 'lucide-react';
-import { formatNumber } from '@/utils/date';
+import { formatNumber } from '@/Utils/date';
 
 export default function PurchaseOrderForm({ purchaseOrder, branches = [], suppliers = [], currencies = [], jobs = [], requests = [] }) {
     const isEdit = !!purchaseOrder;

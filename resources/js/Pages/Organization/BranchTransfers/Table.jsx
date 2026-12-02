@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Eye, CheckCircle, Truck, Trash2, Pencil } from 'lucide-react';
 import { TRANSFER_STATUS_COLORS } from '@/constants/options';
-import { formatDate } from '@/utils/date'; 
+import { formatDate } from '@/Utils/date'; 
 
 export default function BranchTransfersTable({ transfers, onDelete, onApprove, onReceive }) {
     return (

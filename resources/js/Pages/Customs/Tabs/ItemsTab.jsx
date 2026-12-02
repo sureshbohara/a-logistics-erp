@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Package } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import ItemModal from '../Partials/ItemModal';
-import { formatNumber } from '@/utils/date';
+import { formatNumber } from '@/Utils/date';
 
 export default function ItemsTab({ customsCase, currencies = [], hsCodes = [], countries = [] }) {
     const [modalOpen, setModalOpen] = useState(false);

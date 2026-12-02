@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowUpRight, ArrowDownRight, RefreshCw, User as UserIcon } from 'lucide-react';
 import Modal from '@/Components/Shared/Modal';
-import { formatNumber, formatDisplayDate } from '@/utils/date';
+import { formatNumber, formatDisplayDate } from '@/Utils/date';
 import axios from 'axios';
 
 export default function InventoryHistoryModal({ isOpen, onClose, item }) {

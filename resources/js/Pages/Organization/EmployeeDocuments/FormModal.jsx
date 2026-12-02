@@ -4,7 +4,7 @@ import Modal from '@/Components/Shared/Modal';
 import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { Save, FileText, Upload } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 import { DOCUMENT_TYPES } from '@/constants/options';
 
 export default function EmployeeDocumentFormModal({ isOpen, onClose, editing, onSuccess, employees = [] }) {

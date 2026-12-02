@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, FileText, Download } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import DocumentModal from '../Partials/DocumentModal';
-import { formatDisplayDate } from '@/utils/date';
+import { formatDisplayDate } from '@/Utils/date';
 
 export default function DocumentsTab({ shipment }) {
     const [modalOpen, setModalOpen] = useState(false);

@@ -4,7 +4,7 @@ import Modal from '@/Components/Shared/Modal';
 import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { Save, Calendar, Info, AlertCircle } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 const emptyForm = {
     employee_id: '',
