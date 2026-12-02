@@ -1,7 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import { ChevronDown, X, Building2 } from 'lucide-react';
 import { useState, useMemo } from 'react';
-import { cn } from '@/Utils/cn';
+import { cn } from '../../Utils/cn.js';
 import { menuItems } from '@/Utils/menuConfig';
 
 export default function Sidebar({ isOpen, setIsOpen }) {

@@ -1,6 +1,6 @@
 // resources/js/Components/Shared/FormInput.jsx
 import { Eye, EyeOff, ChevronDown, AlertCircle } from 'lucide-react';
-import { cn } from '@/Utils/cn';
+import { cn } from '../../Utils/cn.js';
 
 export default function FormInput({
     label,
