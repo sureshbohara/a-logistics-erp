@@ -1,6 +1,6 @@
 // resources/js/Components/Shared/Button.js
 import React, { forwardRef } from 'react';
-import { cn } from '@/utils/cn';
+import { cn } from '@/Utils/cn';
 import { Loader2 } from 'lucide-react';
 
 const Button = forwardRef(({ 

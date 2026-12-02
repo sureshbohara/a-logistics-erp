@@ -1,4 +1,4 @@
-// resources/js/utils/cn.js
+// resources/js/Utils/cn.js
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 
