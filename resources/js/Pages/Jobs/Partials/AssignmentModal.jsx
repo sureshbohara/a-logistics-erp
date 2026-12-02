@@ -5,7 +5,7 @@ import Modal from '@/Components/Shared/Modal';
 import FormInput from '@/Components/Shared/FormInput';
 import Button from '@/Components/Shared/Button';
 import { Save } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 
 const ASSIGNMENT_TYPES = [
     { value: 'ops', label: 'Operations' },

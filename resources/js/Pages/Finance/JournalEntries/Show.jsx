@@ -10,7 +10,7 @@ import {
     Calendar,
     User as UserIcon,
 } from 'lucide-react';
-import { formatDisplayDate, formatNumber } from '@/utils/date';
+import { formatDisplayDate, formatNumber } from '@/Utils/date';
 
 const getUserDisplayName = (user) => {
     if (!user || typeof user !== 'object') return '—';
