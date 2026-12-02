@@ -1,5 +1,5 @@
 import { FileText, Pencil, Trash2, Download } from 'lucide-react';
-import { formatDate } from '@/utils/date';
+import { formatDate } from '@/Utils/date';
 import { DOCUMENT_TYPES } from '@/constants/options';
 
 export default function EmployeeDocumentsTable({ documents, onDelete, onEdit }) {
