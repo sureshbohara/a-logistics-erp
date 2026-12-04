@@ -11,14 +11,26 @@ const __dirname = path.dirname(__filename);
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.jsx'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.jsx',
+            ],
             refresh: true,
         }),
         react(),
         tailwindcss(),
     ],
+
     resolve: {
-        extensions: ['.mjs', '.js', '.ts', '.jsx', '.tsx', '.json'],
+        extensions: [
+            '.mjs',
+            '.js',
+            '.ts',
+            '.jsx',
+            '.tsx',
+            '.json',
+        ],
+
         alias: {
             '@': path.resolve(__dirname, 'resources/js'),
         },
