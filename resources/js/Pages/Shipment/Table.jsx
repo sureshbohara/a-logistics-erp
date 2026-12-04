@@ -1,7 +1,7 @@
 import { Link } from '@inertiajs/react';
 import { Eye, Pencil, Trash2, Ship, Plane, Truck, Package, User, ArrowRight } from 'lucide-react';
 import { SHIPMENT_STATUS_OPTIONS } from '@/constants/options';
-import { formatDisplayDate } from '../../Utils/date.js';
+import { formatDisplayDate } from '@/Utils/date';
 const STATUS_STYLES = {
     draft:         'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
     booked:        'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
