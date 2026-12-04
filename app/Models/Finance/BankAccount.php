@@ -8,12 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\HasTenantAndAudit;
+use App\Traits\AuditTrait;
 use App\Models\Auth\Tenant;
 use App\Models\Organization\{Branch, Currency};
 
 class BankAccount extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit;
+    use HasUuids, SoftDeletes, HasTenantAndAudit, AuditTrait;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'bank_id', 'account_name', 'account_number',

@@ -7,10 +7,10 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, MorphTo};
 use App\Models\Auth\{Tenant, User};
-
+use App\Traits\HasTenantAndAudit;
 class Alert extends Model
 {
-    use HasUuids;
+    use HasUuids, HasTenantAndAudit;
 
     protected $fillable = [
         'tenant_id', 'user_id', 'alert_type', 'title', 'message', 'severity',

@@ -7,8 +7,7 @@ import Button from '@/Components/Shared/Button';
 
 export default function BankAccountsIndex({ accounts, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
-    const list = accounts?.data ?? [];
-
+    const list = accounts?.data ?? (Array.isArray(accounts) ? accounts : []);
     const handleSearch = (value) => {
         setSearch(value);
         clearTimeout(window._accSearch);
@@ -26,7 +25,6 @@ export default function BankAccountsIndex({ accounts, filters = {} }) {
     const handleStatus = (id, currentStatus) => {
         router.post(route('finance.bank-accounts.status', id), { is_active: !currentStatus }, { preserveScroll: true });
     };
-
     return (
         <AppLayout title="Bank Accounts">
             <Head title="Bank Accounts" />

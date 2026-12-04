@@ -29,6 +29,8 @@ class InvoiceRequest extends FormRequest
             
    
             'items' => 'required|array|min:1',
+            'items.*.item_type' => 'nullable|string|in:charge,inventory',
+            'items.*.inventory_item_id' => 'nullable|uuid|exists:inventory_items,id', 
             'items.*.charge_code_id' => 'nullable|uuid|exists:charge_codes,id',
             'items.*.item_name' => 'required|string|max:255',
             'items.*.description' => 'nullable|string',

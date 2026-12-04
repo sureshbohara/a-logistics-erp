@@ -7,9 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Auth\{Tenant, User};
 
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit
+};
 class JobStatusHistory extends Model
 {
-    use HasUuids;
+
+     use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
 
     public $timestamps = false;
 

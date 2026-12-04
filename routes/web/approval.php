@@ -14,9 +14,11 @@ Route::prefix('approval')->name('approval.')->group(function () {
     Route::resource('workflows', ApprovalWorkflowController::class);
     Route::post('workflows/{workflow}/status', [ApprovalWorkflowController::class, 'updateStatus'])->name('workflows.status');
 
-    // Steps
+    // Steps (Nested under workflows)
     Route::prefix('workflows/{workflow}')->name('workflows.')->group(function () {
-        Route::resource('steps', ApprovalStepController::class)->parameters(['steps' => 'step']);
+        Route::post('steps', [ApprovalStepController::class, 'store'])->name('steps.store');
+        Route::put('steps/{step}', [ApprovalStepController::class, 'update'])->name('steps.update');
+        Route::delete('steps/{step}', [ApprovalStepController::class, 'destroy'])->name('steps.destroy');
     });
 
     // Requests

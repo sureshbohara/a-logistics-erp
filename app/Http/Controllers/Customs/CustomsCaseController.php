@@ -7,14 +7,14 @@ use App\Http\Requests\Customs\CustomsCaseRequest;
 use App\Models\Customs\CustomsCase;
 use App\Services\Customs\CustomsCaseService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class CustomsCaseController extends Controller
 {
     public function __construct(protected CustomsCaseService $service) {}
 
     public function index(Request $request){
-        return inertia('Customs/Index', [
+        return Inertia::render('Customs/Index', [
             'cases'   => $this->service->getAll($request->all()),
             'filters' => $request->only('search', 'status', 'declaration_type'),
             ...$this->service->getDropdownData(),
@@ -22,24 +22,20 @@ class CustomsCaseController extends Controller
     }
 
     public function create(){
-        return inertia('Customs/Form', [
+        return Inertia::render('Customs/Form', [
             'customsCase' => null,
             ...$this->service->getDropdownData(),
         ]);
     }
 
+
     public function store(CustomsCaseRequest $request){
-        $data = $request->validated();
-        $data['tenant_id'] = Auth::user()->tenant_id;
-        $data['created_by'] = Auth::id();
-        $data['updated_by'] = Auth::id();
-        
-        $this->service->create($data);
+        $this->service->create($request->validated());
         return redirect()->route('customs.cases.index')->with('success', 'Customs case created successfully.');
     }
 
     public function show(CustomsCase $case){
-        return inertia('Customs/Show', [
+        return Inertia::render('Customs/Show', [
             'case' => $case->load([
                 'customer', 'job', 'branch', 'country', 'assignedEmployee',
                 'items.currency', 'items.hsCodeRef', 'items.countryOfOrigin',
@@ -56,17 +52,15 @@ class CustomsCaseController extends Controller
     }
 
     public function edit(CustomsCase $case){
-        return inertia('Customs/Form', [
+        return Inertia::render('Customs/Form', [
             'customsCase' => $case,
             ...$this->service->getDropdownData(),
         ]);
     }
 
+
     public function update(CustomsCaseRequest $request, CustomsCase $case){
-        $data = $request->validated();
-        $data['updated_by'] = Auth::id();
-        
-        $this->service->update($case, $data);
+        $this->service->update($case, $request->validated());
         return redirect()->route('customs.cases.index')->with('success', 'Customs case updated successfully.');
     }
 
@@ -82,10 +76,8 @@ class CustomsCaseController extends Controller
         
         $this->service->update($case, [
             'status' => $request->status,
-            'updated_by' => Auth::id(),
         ]);
         
         return back()->with('success', 'Status updated successfully.');
     }
-    
 }

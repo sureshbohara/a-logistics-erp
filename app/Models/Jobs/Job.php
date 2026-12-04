@@ -7,14 +7,26 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany, HasOne};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\{HasTenantAndAudit, HasNumbering, HasStatusHistory, HasDocumentUpload, AuditTrait};
+
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasNumbering,
+    HasDocumentUpload, 
+    HasStatusHistory, 
+    Filterable,
+    AuditTrait
+};
+
 use App\Models\Auth\Tenant;
 use App\Models\Organization\{Branch, Country, Currency, Employee};
 use App\Models\CRM\{Customer, CustomerQuotation};
 
 class Job extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit, HasNumbering, HasStatusHistory, HasDocumentUpload, AuditTrait;
+    use HasUuids, SoftDeletes, HasUuidRouteKey, HasTenantAndAudit;
+    use HasNumbering, HasDocumentUpload, HasStatusHistory, Filterable, AuditTrait;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'job_number', 'customer_id', 'customer_quotation_id',

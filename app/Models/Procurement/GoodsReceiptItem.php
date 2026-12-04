@@ -5,11 +5,16 @@ namespace App\Models\Procurement;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\HasTenantAndAudit;
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit
+};
+
 
 class GoodsReceiptItem extends Model
 {
-    use HasUuids, HasTenantAndAudit;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
 
     protected $fillable = [
         'tenant_id', 'goods_receipt_id', 'purchase_order_item_id',

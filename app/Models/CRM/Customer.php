@@ -7,14 +7,22 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\HasTenantAndAudit;
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasActiveScope,    
+    Filterable         
+};
+
 use App\Models\Auth\Tenant;
 use App\Models\Organization\{Country, Currency, Employee};
 use App\Models\Master\PaymentTerm;
 
 class Customer extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit;
+    use HasUuids, SoftDeletes, HasUuidRouteKey, HasTenantAndAudit;
+    use HasActiveScope, Filterable;
 
     protected $fillable = [
         'tenant_id', 'customer_code', 'customer_type', 'company_name', 'contact_person',

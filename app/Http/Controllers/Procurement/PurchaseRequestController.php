@@ -6,12 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Procurement\PurchaseRequestRequest;
 use App\Models\Procurement\PurchaseRequest;
 use App\Services\Procurement\PurchaseRequestService;
+use App\Services\Approval\ApprovalService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class PurchaseRequestController extends Controller
 {
-    public function __construct(protected PurchaseRequestService $service) {}
+
+     public function __construct(
+        protected PurchaseRequestService $service,
+        protected ApprovalService $approvalService
+    ) {}
 
     public function index(Request $request){
         return inertia('Procurement/PurchaseRequests/Index', [
@@ -56,10 +61,25 @@ class PurchaseRequestController extends Controller
         ]);
     }
 
-    public function update(PurchaseRequestRequest $request, PurchaseRequest $purchaseRequest){
+     public function update(PurchaseRequestRequest $request, PurchaseRequest $purchaseRequest){
+        $oldStatus = $purchaseRequest->status;
+        $newStatus = $request->status;
         $this->service->update($purchaseRequest, $request->validated());
-        return redirect()->route('procurement.purchase-requests.index')->with('success', 'Purchase request updated successfully.');
+        if ($oldStatus !== 'submitted' && $newStatus === 'submitted') {
+            try {
+                $this->approvalService->createRequest(
+                    'PurchaseRequest',
+                    $purchaseRequest->id,
+                    $request->purpose ?? 'Purchase Request approval'
+                );
+            } catch (\Exception $e) {
+                return back()->with('error', 'Request updated, but Approval failed: ' . $e->getMessage());
+            }
+        }
+        return redirect()->route('procurement.purchase-requests.index')
+            ->with('success', 'Purchase request updated successfully.');
     }
+    
 
     public function destroy(PurchaseRequest $purchaseRequest){
         $this->service->delete($purchaseRequest);

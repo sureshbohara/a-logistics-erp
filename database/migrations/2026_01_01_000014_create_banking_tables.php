@@ -210,6 +210,10 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('tenant_id')->constrained('tenants')->cascadeOnDelete();
             $table->foreignUuid('invoice_id')->constrained('invoices')->cascadeOnDelete();
+
+            $table->string('item_type', 20)->default('charge'); // 'charge' or 'inventory'
+            $table->foreignUuid('inventory_item_id')->nullable()->constrained('inventory_items')->nullOnDelete();
+
             $table->foreignUuid('charge_code_id')->nullable()->constrained('charge_codes')->nullOnDelete();
             $table->string('item_name');
             $table->text('description')->nullable();
@@ -327,15 +331,17 @@ return new class extends Migration
             $table->unique(['tenant_id', 'bill_number']);
         });
 
-        Schema::create('bill_items', function (Blueprint $table) {
+            Schema::create('bill_items', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('tenant_id')->constrained('tenants')->cascadeOnDelete();
             $table->foreignUuid('bill_id')->constrained('bills')->cascadeOnDelete();
+            $table->string('item_type', 20)->default('inventory'); // 'inventory' or 'charge'
+            $table->foreignUuid('inventory_item_id')->nullable()->constrained('inventory_items')->nullOnDelete();
             $table->foreignUuid('charge_code_id')->nullable()->constrained('charge_codes')->nullOnDelete();
             $table->string('item_name');
             $table->text('description')->nullable();
             $table->decimal('quantity', 15, 3)->default(1);
-            $table->string('unit', 30)->default('job');
+            $table->string('unit', 30)->default('job'); // वा 'pcs', 'kg' आदि
             $table->decimal('unit_price', 15, 2)->default(0);
             $table->decimal('discount', 15, 2)->default(0);
             $table->foreignUuid('tax_id')->nullable()->constrained('tax_rates')->nullOnDelete();

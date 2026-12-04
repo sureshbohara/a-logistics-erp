@@ -2,22 +2,19 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\{
-    LoginController, RegisterController, PasswordController, ProfileController,
-    TenantController, UserController, RoleController
+    LoginController, ProfileController,
+    TenantController, UserController, RoleController,LoginHistoryController
 };
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'show'])->name('login');
     Route::post('login', [LoginController::class, 'userLogin']);
-    Route::get('register', [RegisterController::class, 'show'])->name('register');
-    Route::post('register', [RegisterController::class, 'store']);
-    Route::get('forgot-password', [PasswordController::class, 'showForgot'])->name('password.request');
-    Route::post('forgot-password', [PasswordController::class, 'sendReset'])->name('password.email');
-    Route::get('reset-password/{token}', [PasswordController::class, 'showReset'])->name('password.reset');
-    Route::post('reset-password', [PasswordController::class, 'reset'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
+
+
+    Route::get('login-history', [LoginHistoryController::class, 'index'])->name('login-history.index');
 
     Route::post('logout', [LoginController::class, 'userLogout'])->name('logout'); 
 

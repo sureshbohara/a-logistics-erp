@@ -6,8 +6,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\{HasTenantAndAudit, HasNumbering, CalculatesTotals, HasFinancialCalculations, AuditTrait};
+
+use App\Traits\{
+    HasUuidRouteKey,  
+    HasTenantAndAudit,
+    AuditTrait,
+    HasNumbering, 
+    HasApproval,
+    HasCurrency,
+    Filterable
+};
+
 use App\Models\Auth\Tenant;
 use App\Models\Organization\{Branch, Currency};
 use App\Models\CRM\Customer;
@@ -18,7 +27,9 @@ use App\Models\Master\PaymentTerm;
 
 class Invoice extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit, HasNumbering, CalculatesTotals, HasFinancialCalculations, AuditTrait;
+    
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit, AuditTrait;
+    use HasNumbering, HasApproval, HasCurrency, Filterable;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'invoice_number', 'customer_id', 'job_id',
@@ -67,5 +78,11 @@ class Invoice extends Model
     protected function getSequenceDocumentType(): string { return 'invoice'; }
 
     public function scopeUnpaid(Builder $q): Builder { return $q->whereIn('status', ['sent', 'partial', 'overdue']); }
+
+
+    protected function getCustomAuditTags(): array
+    {
+        return ['Finance', 'Accounts Receivable'];
+    }
     
 }

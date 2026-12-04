@@ -6,7 +6,6 @@ import Button from '@/Components/Shared/Button';
 import { Save, FileText, X, Upload } from 'lucide-react';
 import { PAYMENT_STATUS, PAYMENT_METHODS } from '@/constants/options';
 
-// ✅ PAYMENT_TYPES लाई सिधै यहाँ define गर्ने (Import error हटाउन)
 const PAYMENT_TYPES = [
     { value: 'customs_duty', label: 'Customs Duty' },
     { value: 'vat', label: 'VAT' },
@@ -30,7 +29,7 @@ export default function PaymentModal({ isOpen, onClose, customsCase, currencies 
         payment_method: 'bank',
         bank_name: '',
         transaction_id: '',
-        receipt_file: null, // ✅ File object राख्ने
+        receipt_file: null, 
         remarks: '',
     });
     const [errors, setErrors] = useState({});

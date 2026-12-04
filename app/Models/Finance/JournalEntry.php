@@ -7,13 +7,13 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\{HasTenantAndAudit, HasNumbering};
+use App\Traits\{HasTenantAndAudit, HasNumbering,AuditTrait};
 use App\Models\Auth\{Tenant, User};
 use App\Models\Organization\{Branch, Currency};
 
 class JournalEntry extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit, HasNumbering;
+    use HasUuids, SoftDeletes, HasTenantAndAudit, AuditTrait, HasNumbering;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'accounting_period_id', 'entry_number',

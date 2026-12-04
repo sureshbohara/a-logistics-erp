@@ -5,12 +5,17 @@ namespace App\Models\Transport;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\HasTenantAndAudit;
 use App\Models\Organization\Currency;
+
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit
+};
 
 class FuelRecord extends Model
 {
-    use HasUuids, HasTenantAndAudit;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
 
     protected $fillable = [
         'tenant_id', 'vehicle_id', 'trip_id', 'driver_id', 'fuel_type',

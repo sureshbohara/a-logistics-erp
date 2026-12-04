@@ -16,6 +16,7 @@ class BankAccountController extends Controller
     public function index(Request $request){
         return Inertia::render('Finance/BankAccounts/Index', [
             'accounts' => $this->service->getAll($request->all()),
+            'filters'  => $request->only('search', 'status'),
             ...$this->service->getDropdownData(),
         ]);
     }

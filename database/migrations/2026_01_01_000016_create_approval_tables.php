@@ -6,6 +6,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * Run the migrations.
+     */
     public function up(): void
     {
         Schema::create('approval_workflows', function (Blueprint $table) {
@@ -48,7 +51,7 @@ return new class extends Migration
             $table->uuid('document_id');
             $table->foreignUuid('requested_by')->constrained('users')->restrictOnDelete();
             $table->foreignUuid('current_step_id')->nullable()->constrained('approval_steps')->nullOnDelete();
-            $table->enum('status', ['pending', 'in_progress', 'approved', 'rejected', 'cancelled'])->default('pending');
+            $table->enum('status', ['pending', 'in_progress', 'approved', 'rejected', 'cancelled', 'returned'])->default('pending');
             $table->text('remarks')->nullable();
             $table->timestamp('submitted_at')->useCurrent();
             $table->timestamp('completed_at')->nullable();
@@ -75,6 +78,9 @@ return new class extends Migration
         });
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
         Schema::dropIfExists('approvals');

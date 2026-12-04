@@ -7,14 +7,14 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\{HasTenantAndAudit, HasNumbering, HasApproval};
+use App\Traits\{HasTenantAndAudit, HasNumbering, HasApproval,AuditTrait};
 use App\Models\Auth\{Tenant, User};
 use App\Models\Organization\{Branch, Currency, Department};
 use App\Models\Jobs\Job;
 
 class PurchaseRequest extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit, HasNumbering, HasApproval;
+    use HasUuids, SoftDeletes, HasTenantAndAudit, AuditTrait, HasNumbering, HasApproval;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'request_number', 'job_id', 'department_id',

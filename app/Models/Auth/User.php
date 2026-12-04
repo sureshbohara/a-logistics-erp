@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany, HasOne};
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-
-
+use App\Traits\HasUuidRouteKey; 
+use App\Traits\AuditTrait; 
 class User extends Authenticatable
 {
-    use HasUuids, Notifiable, SoftDeletes;
+    use HasUuids, SoftDeletes, Notifiable, AuditTrait, HasUuidRouteKey;
 
     protected $fillable = [
         'tenant_id', 'employee_id', 'username', 'email', 'password',

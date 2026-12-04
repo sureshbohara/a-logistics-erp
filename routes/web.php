@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-
+use App\Http\Controllers\Audit\AuditLogController;
 Route::middleware('web')->group(function () {
 
     require __DIR__ . '/web/auth.php';
@@ -13,6 +13,13 @@ Route::middleware('web')->group(function () {
 
 
         Route::get('/global-search', [App\Http\Controllers\GlobalSearchController::class, 'search'])->name('global.search');
+
+
+        
+        Route::prefix('audit')->name('audit.')->middleware(['auth'])->group(function () {
+            Route::get('logs', [AuditLogController::class, 'index'])->name('logs.index');
+            Route::get('logs/{log}', [AuditLogController::class, 'show'])->name('logs.show');
+        });
 
         require __DIR__ . '/web/organization.php';
         require __DIR__ . '/web/master.php';
@@ -29,3 +36,6 @@ Route::middleware('web')->group(function () {
         require __DIR__ . '/web/inventory.php';
     });
 });
+
+
+

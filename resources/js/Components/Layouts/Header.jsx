@@ -18,6 +18,10 @@ export default function Header({ setSidebarOpen }) {
     const notifRef = useRef(null);
     const user = auth?.user;
 
+
+    const userName = user?.name || user?.username || user?.email || 'User';
+    const userInitial = userName.charAt(0).toUpperCase();
+
     const loadNotifications = useCallback(async () => {
         try {
             setLoadingNotif(true);
@@ -30,7 +34,7 @@ export default function Header({ setSidebarOpen }) {
             setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
             setUnreadCount(Number(data.unread_count || 0));
         } catch (e) {
-            // Silent fail
+            
         } finally {
             setLoadingNotif(false);
         }
@@ -58,7 +62,7 @@ export default function Header({ setSidebarOpen }) {
     const handleLogout = () => router.post(route('logout'));
 
     const handleMarkRead = (id) => {
-        router.post(route('notifications.read', id), {}, {
+        router.post(route('notifications.read', { alert: id }), {}, {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => loadNotifications(),
@@ -83,7 +87,7 @@ export default function Header({ setSidebarOpen }) {
         <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700 shadow-sm transition-colors duration-200">
             <div className="flex items-center justify-between h-16 px-4 lg:px-6">
 
-           
+             
                 <div className="flex items-center flex-1 gap-4">
                     <button
                         onClick={() => setSidebarOpen(true)}
@@ -92,12 +96,12 @@ export default function Header({ setSidebarOpen }) {
                         <Menu className="w-6 h-6" />
                     </button>
                     
-              
                     <GlobalSearchModal />
                 </div>
 
-         
+             
                 <div className="flex items-center space-x-2 lg:space-x-4">
+                  
                     <button
                         onClick={() => setIsDark(!isDark)}
                         className="p-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
@@ -164,25 +168,26 @@ export default function Header({ setSidebarOpen }) {
                                     )}
                                 </div>
 
-                                <Link href={route('notifications.index')} onClick={() => setShowNotifications(false)} className="block px-4 py-2.5 text-center text-sm font-medium text-emerald-600 hover:bg-gray-50 dark:hover:bg-slate-700 border-t border-gray-100 dark:border-slate-700">
+                            
+                                <Link href={route('notifications.alerts.index')} onClick={() => setShowNotifications(false)} className="block px-4 py-2.5 text-center text-sm font-medium text-emerald-600 hover:bg-gray-50 dark:hover:bg-slate-700 border-t border-gray-100 dark:border-slate-700">
                                     View all notifications
                                 </Link>
                             </div>
                         )}
                     </div>
 
-                    {/* User Menu */}
+                 
                     <div className="relative" ref={userRef}>
                         <button
                             onClick={() => { setShowUserMenu(!showUserMenu); setShowNotifications(false); }}
                             className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
                         >
                             <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-full flex items-center justify-center text-white font-semibold text-sm shadow-sm">
-                                {user?.name?.charAt(0).toUpperCase() || 'U'}
+                                {userInitial}
                             </div>
                             <div className="hidden lg:block text-left">
                                 <p className="text-sm font-medium text-gray-900 dark:text-white leading-tight">
-                                    {user?.name || 'User'}
+                                    {userName}
                                 </p>
                                 <p className="text-xs text-gray-500 dark:text-gray-400">
                                     {user?.role || 'Admin'}
@@ -194,7 +199,7 @@ export default function Header({ setSidebarOpen }) {
                         {showUserMenu && (
                             <div className="absolute right-0 mt-2 w-56 bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-gray-200 dark:border-slate-700 py-2 z-50">
                                 <div className="px-4 py-3 border-b border-gray-100 dark:border-slate-700">
-                                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{user?.name || 'User'}</p>
+                                    <p className="text-sm font-medium text-gray-900 dark:text-white truncate">{userName}</p>
                                     <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{user?.email || 'N/A'}</p>
                                     <span className="inline-block mt-1.5 px-2 py-0.5 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 text-[10px] font-semibold rounded-full uppercase tracking-wide">
                                         {user?.role || 'Admin'}

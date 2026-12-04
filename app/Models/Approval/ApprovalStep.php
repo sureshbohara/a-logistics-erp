@@ -11,7 +11,8 @@ use App\Models\Organization\Department;
 
 class ApprovalStep extends Model
 {
-    use HasUuids, HasTenantAndAudit;
+    use HasUuids;
+    use HasTenantAndAudit;
 
     protected $fillable = [
         'tenant_id', 'workflow_id', 'step_order', 'step_name', 'role_id',
@@ -27,12 +28,23 @@ class ApprovalStep extends Model
         'sla_hours' => 'integer',
     ];
 
-    public function tenant(): BelongsTo { return $this->belongsTo(Tenant::class); }
+    public function tenant(): BelongsTo
+    {
+        return $this->belongsTo(Tenant::class);
+    }
 
-    public function workflow(): BelongsTo { return $this->belongsTo(ApprovalWorkflow::class, 'workflow_id'); }
+    public function workflow(): BelongsTo
+    {
+        return $this->belongsTo(ApprovalWorkflow::class, 'workflow_id');
+    }
 
-    public function role(): BelongsTo { return $this->belongsTo(Role::class); }
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(Role::class);
+    }
 
-    public function department(): BelongsTo { return $this->belongsTo(Department::class); }
-    
+    public function department(): BelongsTo
+    {
+        return $this->belongsTo(Department::class);
+    }
 }

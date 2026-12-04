@@ -7,12 +7,22 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\HasTenantAndAudit;
+
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasActiveScope,    
+    Filterable         
+};
+
+
 use App\Models\Auth\Tenant;
 
 class Department extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit;
+    use HasUuids, SoftDeletes, HasUuidRouteKey, HasTenantAndAudit;
+    use HasActiveScope, Filterable;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'department_code', 'department_name',

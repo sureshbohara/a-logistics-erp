@@ -85,8 +85,8 @@ export default function PaymentsIndex({ payments, filters = {} }) {
 
                 <div className="card overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[1000px]">
-                            <thead className="bg-emerald-50 dark:bg-emerald-900/20 border-b">
+                        <table className="w-full min-w-full">
+                            <thead className="bg-emerald-50">
                                 <tr>
                                     <th className="table-th">Payment #</th>
                                     <th className="table-th">Direction</th>

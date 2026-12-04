@@ -7,14 +7,29 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\{HasTenantAndAudit, HasNumbering, HasApproval};
+
+
+use App\Traits\{
+    HasUuidRouteKey,  
+    HasTenantAndAudit,
+    AuditTrait,
+    HasNumbering, 
+    HasApproval,
+    HasCurrency,
+    Filterable,
+};
+
 use App\Models\Auth\{Tenant, User};
 use App\Models\Organization\{Branch, Currency, Department, Employee};
 use App\Models\Jobs\Job;
 
+
+
 class Expense extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit, HasNumbering, HasApproval;
+    
+    use HasUuids, SoftDeletes, HasUuidRouteKey, HasTenantAndAudit, AuditTrait;
+    use HasNumbering, HasApproval, HasCurrency, Filterable;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'expense_number', 'employee_id', 'category_id',
@@ -64,5 +79,11 @@ class Expense extends Model
     public function scopePending(Builder $q): Builder { return $q->where('status', 'submitted'); }
 
     public function scopeForEmployee(Builder $q, string $employeeId): Builder { return $q->where('employee_id', $employeeId); }
+
+
+    protected function getCustomAuditTags(): array
+    {
+        return ['Finance', 'Expense'];
+    }
     
 }

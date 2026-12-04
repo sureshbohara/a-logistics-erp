@@ -7,7 +7,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany, HasOne};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\{HasTenantAndAudit, HasNumbering, HasDocumentUpload};
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasNumbering,
+    HasDocumentUpload, 
+    HasStatusHistory, 
+    Filterable,
+    AuditTrait
+};
+
 use App\Models\Auth\Tenant;
 use App\Models\Organization\{Branch, Country, Currency};
 use App\Models\Master\Location;
@@ -16,7 +26,8 @@ use App\Models\Jobs\Job;
 
 class Shipment extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit, HasNumbering, HasDocumentUpload;
+    use HasUuids, SoftDeletes, HasUuidRouteKey, HasTenantAndAudit;
+    use HasNumbering, HasDocumentUpload, HasStatusHistory, Filterable, AuditTrait;
 
     // ─────────────────────────────────────────────────────────────
     // Fillable Fields

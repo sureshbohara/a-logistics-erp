@@ -111,11 +111,39 @@ export default function ExpenseShow({ expense }) {
                         <div className="card p-6">
                             <h3 className="text-sm font-semibold text-gray-500 uppercase mb-4">Expense Details</h3>
                             <dl className="space-y-3 text-sm">
-                                <div className="flex justify-between"><dt className="text-gray-500">Category</dt><dd className="font-medium">{expense.category?.category_name || '—'}</dd></div>
-                                <div className="flex justify-between"><dt className="text-gray-500">Department</dt><dd className="font-medium">{expense.department?.department_name || '—'}</dd></div>
-                                <div className="flex justify-between"><dt className="text-gray-500">Expense Type</dt><dd className="font-medium capitalize">{expense.expense_type}</dd></div>
-                                {expense.job && <div className="flex justify-between"><dt className="text-gray-500">Linked Job</dt><dd className="font-medium text-blue-600">{expense.job.job_number}</dd></div>}
-                                <div className="flex justify-between"><dt className="text-gray-500">Currency</dt><dd className="font-medium">{expense.currency?.code} (Rate: {expense.exchange_rate})</dd></div>
+                         
+                                <div className="flex justify-between">
+                                    <dt className="text-gray-500">Category</dt>
+                                    <dd className="font-medium">{expense.category?.category_name || '—'}</dd>
+                                </div>
+                                
+                                <div className="flex justify-between">
+                                    <dt className="text-gray-500">Department</dt>
+                                    <dd className="font-medium">{expense.department?.department_name || '—'}</dd>
+                                </div>
+                                
+                                <div className="flex justify-between">
+                                    <dt className="text-gray-500">Branch</dt>
+                                    <dd className="font-medium">{expense.branch?.branch_name || '—'}</dd>
+                                </div>
+                                
+                                <div className="flex justify-between">
+                                    <dt className="text-gray-500">Expense Type</dt>
+                                    <dd className="font-medium capitalize">{expense.expense_type}</dd>
+                                </div>
+                                
+                                {expense.job && (
+                                    <div className="flex justify-between">
+                                        <dt className="text-gray-500">Linked Job</dt>
+                                        <dd className="font-medium text-blue-600">{expense.job.job_number}</dd>
+                                    </div>
+                                )}
+                                
+                                <div className="flex justify-between">
+                                    <dt className="text-gray-500">Currency</dt>
+                                    <dd className="font-medium">{expense.currency?.code} (Rate: {expense.exchange_rate})</dd>
+                                </div>
+                                
                                 {expense.description && (
                                     <div className="pt-3 border-t border-gray-200 dark:border-slate-700">
                                         <dt className="text-gray-500 mb-1">Overall Description</dt>

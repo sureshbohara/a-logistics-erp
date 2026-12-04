@@ -7,10 +7,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use App\Models\Organization\Country;
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasActiveScope,    
+    Filterable         
+};
 
 class HsCode extends Model
 {
-    use HasUuids;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
+    use HasActiveScope, Filterable;
 
     protected $table = 'hs_codes';
 

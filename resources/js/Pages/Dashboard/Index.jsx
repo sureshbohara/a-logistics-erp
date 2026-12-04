@@ -3,10 +3,10 @@ import { Head, Link } from '@inertiajs/react';
 import { 
     Package, DollarSign, AlertCircle, Briefcase, 
     ArrowUpRight, ArrowDownRight, CheckCircle2, 
-    FileText, TrendingUp 
+    FileText, TrendingUp, ClipboardCheck, Wallet, 
+    PieChart, Zap, ArrowRight, Activity
 } from 'lucide-react';
 import AppLayout from '@/Components/Layouts/AppLayout';
-
 
 const formatCurrency = (amount) => {
     if (!amount) return 'NPR 0';
@@ -15,9 +15,8 @@ const formatCurrency = (amount) => {
     return `NPR ${amount.toLocaleString()}`;
 };
 
-export default function Dashboard({ stats, alerts, recentActivities, chartData }) {
+export default function Dashboard({ stats, financials, alerts, jobStats, recentActivities, chartData }) {
     
-
     const primaryStats = [
         { 
             name: 'Total Jobs', 
@@ -36,11 +35,11 @@ export default function Dashboard({ stats, alerts, recentActivities, chartData }
             trend: 'up', trendValue: '+8.2%' 
         },
         { 
-            name: 'Pending Invoices', 
-            value: stats?.pending_invoices_count || 0, 
-            subtitle: `${formatCurrency(stats?.pending_invoices_amount)} outstanding`, 
-            icon: AlertCircle, 
-            color: 'from-amber-500 to-amber-600', 
+            name: 'Pending Approvals', // Phase 1
+            value: stats?.pending_approvals || 0, 
+            subtitle: `${stats?.approved_today || 0} approved by you today`, 
+            icon: ClipboardCheck, 
+            color: 'from-purple-500 to-purple-600', 
             trend: 'down', trendValue: 'Action needed' 
         },
         { 
@@ -48,11 +47,10 @@ export default function Dashboard({ stats, alerts, recentActivities, chartData }
             value: stats?.active_customers || 0, 
             subtitle: 'Registered clients', 
             icon: Briefcase, 
-            color: 'from-purple-500 to-purple-600', 
+            color: 'from-amber-500 to-amber-600', 
             trend: 'up', trendValue: 'Growing' 
         },
     ];
-
 
     const criticalAlerts = [
         { 
@@ -84,10 +82,17 @@ export default function Dashboard({ stats, alerts, recentActivities, chartData }
         },
     ];
 
+    const colorMap = {
+        red: { border: 'border-red-200 dark:border-red-900/50', bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-600 dark:text-red-400' },
+        amber: { border: 'border-amber-200 dark:border-amber-900/50', bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-600 dark:text-amber-400' },
+        blue: { border: 'border-blue-200 dark:border-blue-900/50', bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400' },
+    };
+
     const getActivityIcon = (iconName) => {
         switch(iconName) {
             case 'check': return CheckCircle2;
             case 'dollar': return DollarSign;
+            case 'alert': return AlertCircle;
             default: return FileText;
         }
     };
@@ -102,21 +107,14 @@ export default function Dashboard({ stats, alerts, recentActivities, chartData }
         return colors[color] || colors.gray;
     };
 
-    const colorMap = {
-        red: { border: 'border-red-200 dark:border-red-900/50', bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-600 dark:text-red-400' },
-        amber: { border: 'border-amber-200 dark:border-amber-900/50', bg: 'bg-amber-100 dark:bg-amber-900/30', text: 'text-amber-600 dark:text-amber-400' },
-        blue: { border: 'border-blue-200 dark:border-blue-900/50', bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400' },
-    };
-
-
-    const maxRevenue = Math.max(...(chartData?.map(d => d.revenue) || [1]));
+    const maxRevenue = Math.max(...(chartData?.map(d => d.revenue) || [1]), 1);
 
     return (
         <AppLayout title="Dashboard">
             <Head title="Dashboard Overview" />
             <div className="space-y-6">
                 
-                {/* Primary Stats */}
+               
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {primaryStats.map((stat, index) => {
                         const Icon = stat.icon;
@@ -139,34 +137,119 @@ export default function Dashboard({ stats, alerts, recentActivities, chartData }
                     })}
                 </div>
 
-                {/* Critical Alerts */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    {criticalAlerts.map((alert, index) => {
-                        const Icon = alert.icon;
-                        const colors = colorMap[alert.color];
-                        return (
-                            <div key={index} className={`bg-white dark:bg-slate-800 rounded-xl border ${colors.border} p-5 flex items-center justify-between hover:shadow-md transition-all`}>
-                                <div className="flex items-center gap-4">
-                                    <div className={`p-3 rounded-xl ${colors.bg}`}>
-                                        <Icon className={`w-6 h-6 ${colors.text}`} />
-                                    </div>
-                                    <div>
-                                        <p className="text-sm text-gray-500 dark:text-gray-400">{alert.title}</p>
-                                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{alert.value}</h3>
-                                        <p className={`text-xs ${colors.text} mt-1`}>{alert.subtitle}</p>
-                                    </div>
-                                </div>
-                                <Link href={alert.link} className={`text-xs font-semibold ${colors.text} hover:underline`}>
-                                    {alert.linkText} &rarr;
-                                </Link>
+             
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-6">
+                        <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                            <TrendingUp className="w-5 h-5 text-emerald-500" />
+                            Financial Summary
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800">
+                                <p className="text-xs text-emerald-600 dark:text-emerald-400 uppercase font-semibold mb-1">Total Receivables</p>
+                                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{formatCurrency(financials?.receivables)}</p>
+                                <p className="text-xs text-emerald-600/70 mt-1">Unpaid Invoices</p>
                             </div>
-                        );
-                    })}
+                            <div className="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800">
+                                <p className="text-xs text-red-600 dark:text-red-400 uppercase font-semibold mb-1">Total Payables</p>
+                                <p className="text-2xl font-bold text-red-700 dark:text-red-300">{formatCurrency(financials?.payables)}</p>
+                                <p className="text-xs text-red-600/70 mt-1">Unpaid Bills</p>
+                            </div>
+                            <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800">
+                                <p className="text-xs text-blue-600 dark:text-blue-400 uppercase font-semibold mb-1">Cash Position</p>
+                                <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{formatCurrency(financials?.cash_position)}</p>
+                                <p className="text-xs text-blue-600/70 mt-1">Active Bank Accounts</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="bg-gradient-to-br from-indigo-500 to-indigo-600 rounded-xl p-6 text-white shadow-lg">
+                        <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                            <Zap className="w-5 h-5" /> Quick Actions
+                        </h3>
+                        <div className="grid grid-cols-2 gap-3">
+                            <Link href={route('finance.expenses.index')} className="bg-white/10 hover:bg-white/20 rounded-lg p-3 text-center transition-colors backdrop-blur-sm">
+                                <Wallet className="w-6 h-6 mx-auto mb-2" />
+                                <span className="text-xs font-medium">Expenses</span>
+                            </Link>
+                            <Link href={route('finance.invoices.index')} className="bg-white/10 hover:bg-white/20 rounded-lg p-3 text-center transition-colors backdrop-blur-sm">
+                                <FileText className="w-6 h-6 mx-auto mb-2" />
+                                <span className="text-xs font-medium">Invoices</span>
+                            </Link>
+                            <Link href={route('jobs.index')} className="bg-white/10 hover:bg-white/20 rounded-lg p-3 text-center transition-colors backdrop-blur-sm">
+                                <Briefcase className="w-6 h-6 mx-auto mb-2" />
+                                <span className="text-xs font-medium">New Job</span>
+                            </Link>
+                            <Link href={route('approval.pending')} className="bg-white/10 hover:bg-white/20 rounded-lg p-3 text-center transition-colors backdrop-blur-sm">
+                                <ClipboardCheck className="w-6 h-6 mx-auto mb-2" />
+                                <span className="text-xs font-medium">Approvals</span>
+                            </Link>
+                        </div>
+                    </div>
                 </div>
 
-                {/* Charts & Activity */}
+        
+                <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                    <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        {criticalAlerts.map((alert, index) => {
+                            const Icon = alert.icon;
+                            const colors = colorMap[alert.color];
+                            return (
+                                <div key={index} className={`bg-white dark:bg-slate-800 rounded-xl border ${colors.border} p-5 flex flex-col justify-between hover:shadow-md transition-all`}>
+                                    <div className="flex items-center gap-4 mb-4">
+                                        <div className={`p-3 rounded-xl ${colors.bg}`}>
+                                            <Icon className={`w-6 h-6 ${colors.text}`} />
+                                        </div>
+                                        <div>
+                                            <p className="text-sm text-gray-500 dark:text-gray-400">{alert.title}</p>
+                                            <h3 className="text-2xl font-bold text-gray-900 dark:text-white">{alert.value}</h3>
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center justify-between">
+                                        <p className={`text-xs ${colors.text}`}>{alert.subtitle}</p>
+                                        <Link href={alert.link} className={`text-xs font-semibold ${colors.text} hover:underline flex items-center gap-1`}>
+                                            {alert.linkText} <ArrowRight className="w-3 h-3" />
+                                        </Link>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+
+                    <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-6">
+                        <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
+                            <PieChart className="w-5 h-5 text-blue-500" /> Jobs by Status
+                        </h3>
+                        <div className="space-y-4">
+                            {[
+                                { label: 'Draft', value: jobStats?.draft || 0, color: 'bg-gray-500' },
+                                { label: 'Open', value: jobStats?.open || 0, color: 'bg-blue-500' },
+                                { label: 'In Progress', value: jobStats?.in_progress || 0, color: 'bg-amber-500' },
+                                { label: 'Completed', value: jobStats?.completed || 0, color: 'bg-emerald-500' },
+                            ].map((item) => {
+                                const total = (jobStats?.draft||0) + (jobStats?.open||0) + (jobStats?.in_progress||0) + (jobStats?.completed||0) || 1;
+                                const percentage = Math.round((item.value / total) * 100);
+                                return (
+                                    <div key={item.label}>
+                                        <div className="flex items-center justify-between mb-1">
+                                            <div className="flex items-center gap-2">
+                                                <div className={`w-2.5 h-2.5 rounded-full ${item.color}`}></div>
+                                                <span className="text-sm text-gray-700 dark:text-gray-300">{item.label}</span>
+                                            </div>
+                                            <span className="text-sm font-semibold text-gray-900 dark:text-white">{item.value} <span className="text-xs text-gray-400 font-normal">({percentage}%)</span></span>
+                                        </div>
+                                        <div className="w-full bg-gray-100 dark:bg-slate-700 rounded-full h-1.5">
+                                            <div className={`h-1.5 rounded-full ${item.color}`} style={{ width: `${percentage}%` }}></div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                </div>
+
+            
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Dynamic Chart Area */}
                     <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-6">
                             <div>
@@ -187,7 +270,7 @@ export default function Dashboard({ stats, alerts, recentActivities, chartData }
                                             </div>
                                             <div 
                                                 className="w-full bg-gradient-to-t from-emerald-600 to-emerald-400 hover:from-emerald-700 hover:to-emerald-500 rounded-t-lg transition-all cursor-pointer shadow-md" 
-                                                style={{ height: `${Math.max(heightPercentage, 5)}%` }} // Min 5% height for visibility
+                                                style={{ height: `${Math.max(heightPercentage, 5)}%` }}
                                             ></div>
                                             <div className="text-xs font-medium text-gray-500 dark:text-gray-400">{data.month}</div>
                                         </div>
@@ -195,40 +278,43 @@ export default function Dashboard({ stats, alerts, recentActivities, chartData }
                                 })}
                             </div>
                         ) : (
-                            <div className="h-64 flex items-center justify-center text-gray-400">
+                            <div className="h-64 flex items-center justify-center text-gray-400 bg-gray-50 dark:bg-slate-900/50 rounded-lg">
                                 No revenue data available for the last 6 months.
                             </div>
                         )}
                     </div>
 
-                    {/* Live Activity */}
                     <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Live Activity</h2>
+                            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                <Activity className="w-5 h-5 text-blue-500" /> Live Activity
+                            </h2>
                             <span className="flex items-center text-xs text-green-600 dark:text-green-400">
                                 <span className="w-2 h-2 bg-green-500 rounded-full mr-1.5 animate-pulse"></span> Real-time
                             </span>
                         </div>
                         <div className="space-y-3 max-h-72 overflow-y-auto custom-scrollbar pr-2">
                             {recentActivities && recentActivities.length > 0 ? (
-                                recentActivities.map((activity, index) => {
+                                recentActivities.map((activity) => {
                                     const Icon = getActivityIcon(activity.icon);
                                     const colorClass = getColorClasses(activity.color);
                                     return (
-                                        <div key={activity.id || index} className={`flex items-start space-x-3 p-3 rounded-lg ${colorClass}`}>
-                                            <div className="p-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm">
+                                        <div key={activity.id} className={`flex items-start space-x-3 p-3 rounded-lg ${colorClass} transition-colors`}>
+                                            <div className="p-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm flex-shrink-0">
                                                 <Icon className="w-4 h-4" />
                                             </div>
                                             <div className="flex-1 min-w-0">
-                                                <p className="text-sm font-medium text-gray-900 dark:text-gray-200 truncate">{activity.title}</p>
-                                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{activity.subtitle}</p>
+                                                <p className="text-sm font-medium text-gray-900 dark:text-gray-200">
+                                                    <span className="font-semibold">{activity.user}</span> {activity.action.toLowerCase()} {activity.subject}
+                                                </p>
+                                                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 truncate">{activity.description}</p>
                                                 <p className="text-[10px] text-gray-400 mt-1">{activity.time}</p>
                                             </div>
                                         </div>
                                     );
                                 })
                             ) : (
-                                <p className="text-sm text-gray-500 text-center py-4">No recent activities.</p>
+                                <p className="text-sm text-gray-500 text-center py-8">No recent activities.</p>
                             )}
                         </div>
                     </div>

@@ -4,7 +4,7 @@ import { Plus, Search, Wallet, Eye, Pencil, Trash2, CheckCircle } from 'lucide-r
 import AppLayout from '@/Components/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
-
+import { formatDisplayDate, formatNumber } from '@/Utils/date';
 export default function ExpensesIndex({ expenses, filters = {}, employees = [], categories = [] }) {
     const [search, setSearch] = useState(filters.search || '');
     const [status, setStatus] = useState(filters.status || '');
@@ -54,7 +54,6 @@ export default function ExpensesIndex({ expenses, filters = {}, employees = [], 
                                 <tr>
                                     <th className="table-th">Expense #</th>
                                     <th className="table-th">Employee</th>
-                                    <th className="table-th">Category</th>
                                     <th className="table-th">Date</th>
                                     <th className="table-th text-right">Amount</th>
                                     <th className="table-th">Status</th>
@@ -66,8 +65,7 @@ export default function ExpensesIndex({ expenses, filters = {}, employees = [], 
                                     <tr key={exp.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/40">
                                         <td className="table-td font-mono text-sm font-medium">{exp.expense_number}</td>
                                         <td className="table-td text-sm">{exp.employee?.first_name} {exp.employee?.last_name}</td>
-                                        <td className="table-td text-sm">{exp.category?.category_name || '—'}</td>
-                                        <td className="table-td text-sm">{exp.expense_date}</td>
+                                        <td className="table-td text-sm">{formatDisplayDate(exp.expense_date)} </td>
                                         <td className="table-td text-right font-medium">{exp.currency?.code} {Number(exp.amount).toLocaleString()}</td>
                                         <td className="table-td"><span className={`inline-flex px-2 py-0.5 rounded text-xs font-medium capitalize ${STATUS_COLORS[exp.status]}`}>{exp.status}</span></td>
                                         <td className="table-td text-right">

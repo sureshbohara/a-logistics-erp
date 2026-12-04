@@ -203,7 +203,7 @@ export default function GoodsReceiptForm({ goodsReceipt, purchaseOrders = [], br
                         <div className="lg:col-span-1">
                             <div className="card p-6 lg:sticky lg:top-24 space-y-4">
                                 <h2 className="text-lg font-semibold mb-4">Status & Remarks</h2>
-                                <FormInput label="Status *" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={STATUS_OPTIONS} required />
+                                <FormInput label="Status" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={STATUS_OPTIONS} required />
                                 <FormInput label="Remarks" name="remarks" type="textarea" rows={5} value={data.remarks} onChange={v => setData('remarks', v)} error={errors.remarks} placeholder="Additional notes..." />
                                 <div className="pt-4 border-t border-gray-200 dark:border-slate-700">
                                     <Button type="submit" isLoading={processing} className="w-full">

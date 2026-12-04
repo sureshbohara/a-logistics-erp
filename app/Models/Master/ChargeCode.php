@@ -6,14 +6,22 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\HasTenantAndAudit;
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasActiveScope,    
+    Filterable         
+};
+
 use App\Models\Auth\Tenant;
 use App\Models\Organization\{Currency, Department};
 
 class ChargeCode extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit;
+
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
+    use HasActiveScope, Filterable;
 
     protected $fillable = [
         'tenant_id', 'department_id', 'charge_code', 'charge_name', 'charge_type',

@@ -7,6 +7,16 @@ import Button from '@/Components/Shared/Button';
 import { Plus, Trash2, Save, ArrowLeft, Loader2 } from 'lucide-react';
 import { formatNumber } from '@/Utils/date';
 
+const PO_STATUS_OPTIONS = [
+    { value: 'draft', label: 'Draft' },
+    { value: 'pending_approval', label: 'Submit for Approval' }, 
+    { value: 'approved', label: 'Approved' },
+    { value: 'sent', label: 'Sent to Supplier' },
+    { value: 'partial_received', label: 'Partial Received' },
+    { value: 'received', label: 'Fully Received' },
+    { value: 'cancelled', label: 'Cancelled' },
+];
+
 export default function PurchaseOrderForm({ purchaseOrder, branches = [], suppliers = [], currencies = [], jobs = [], requests = [] }) {
     const isEdit = !!purchaseOrder;
     const initialItems = purchaseOrder?.items?.length > 0 
@@ -28,7 +38,7 @@ export default function PurchaseOrderForm({ purchaseOrder, branches = [], suppli
         delivery_address: purchaseOrder?.delivery_address ?? '',
         discount_amount: purchaseOrder?.discount_amount ?? 0,
         shipping_amount: purchaseOrder?.shipping_amount ?? 0,
-        status: purchaseOrder?.status ?? 'draft',
+        status: purchaseOrder?.status ?? 'draft', 
         items: initialItems,
     });
 
@@ -107,8 +117,21 @@ export default function PurchaseOrderForm({ purchaseOrder, branches = [], suppli
                             <FormInput label="Order Date" name="order_date" type="date" value={data.order_date} onChange={v => setData('order_date', v)} error={errors.order_date} required />
                             <FormInput label="Expected Delivery" name="expected_delivery_date" type="date" value={data.expected_delivery_date} onChange={v => setData('expected_delivery_date', v)} error={errors.expected_delivery_date} />
                             <FormInput label="Exchange Rate" name="exchange_rate" type="number" step="0.0001" value={data.exchange_rate} onChange={v => setData('exchange_rate', v)} error={errors.exchange_rate} />
+                            
+                          
+                           
                         </div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
+                             <FormInput 
+                                label="Status" 
+                                name="status" 
+                                type="select" 
+                                value={data.status} 
+                                onChange={v => setData('status', v)} 
+                                error={errors.status} 
+                                options={PO_STATUS_OPTIONS} 
+                                required 
+                            />
                             <FormInput label="Payment Terms" name="payment_terms" value={data.payment_terms} onChange={v => setData('payment_terms', v)} error={errors.payment_terms} placeholder="e.g., Net 30" />
                             <FormInput label="Delivery Terms" name="delivery_terms" value={data.delivery_terms} onChange={v => setData('delivery_terms', v)} error={errors.delivery_terms} placeholder="e.g., FOB" />
                             <FormInput label="Delivery Address" name="delivery_address" value={data.delivery_address} onChange={v => setData('delivery_address', v)} error={errors.delivery_address} placeholder="Where to deliver" />

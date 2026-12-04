@@ -5,11 +5,16 @@ namespace App\Models\Shipment;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\HasTenantAndAudit;
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit
+};
+
 
 class ShipmentPackage extends Model
 {
-    use HasUuids, HasTenantAndAudit;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
 
     protected $fillable = [
         'tenant_id', 'shipment_id', 'container_id', 'package_type', 'quantity',

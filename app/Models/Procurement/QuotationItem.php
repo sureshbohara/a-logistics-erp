@@ -5,11 +5,16 @@ namespace App\Models\Procurement;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\HasTenantAndAudit;
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit
+};
+
 
 class QuotationItem extends Model
 {
-    use HasUuids, HasTenantAndAudit;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
 
     protected $table = 'supplier_quotation_items';
 

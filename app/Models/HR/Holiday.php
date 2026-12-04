@@ -6,12 +6,20 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\HasTenantAndAudit;
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasActiveScope,    
+    Filterable         
+};
+
 use App\Models\Auth\Tenant;
 
 class Holiday extends Model
 {
-    use HasUuids, HasTenantAndAudit;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
+    use HasActiveScope, Filterable;
 
     protected $fillable = [
         'tenant_id', 'holiday_name', 'holiday_date', 'holiday_type',

@@ -6,12 +6,17 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Procurement\PurchaseOrderRequest;
 use App\Models\Procurement\PurchaseOrder;
 use App\Services\Procurement\PurchaseOrderService;
+use App\Services\Approval\ApprovalService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
 class PurchaseOrderController extends Controller
 {
-    public function __construct(protected PurchaseOrderService $service) {}
+   
+    public function __construct(
+        protected PurchaseOrderService $service,
+        protected ApprovalService $approvalService
+    ) {}
 
     public function index(Request $request) {
         return inertia('Procurement/PurchaseOrders/Index', [
@@ -46,8 +51,25 @@ class PurchaseOrderController extends Controller
         ]);
     }
 
+   
     public function update(PurchaseOrderRequest $request, PurchaseOrder $purchaseOrder) {
+        $oldStatus = $purchaseOrder->status;
+        $newStatus = $request->status;
+        
         $this->service->update($purchaseOrder, $request->validated());
+        
+        if ($oldStatus === 'draft' && $newStatus === 'pending_approval') {
+            try {
+                $this->approvalService->createRequest(
+                    'PurchaseOrder',
+                    $purchaseOrder->id,
+                    $request->delivery_terms ?? 'Purchase Order approval request'
+                );
+            } catch (\Exception $e) {
+                return back()->with('error', 'PO updated, but Approval failed: ' . $e->getMessage());
+            }
+        }
+        
         return redirect()->route('procurement.purchase-orders.index')->with('success', 'Purchase order updated successfully.');
     }
 

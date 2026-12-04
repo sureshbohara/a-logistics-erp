@@ -30,6 +30,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             HolidaySeeder::class,
             WorkingHourSeeder::class,
+            ApprovalWorkflowSeeder::class,
 
             // ── Phase 4: Auth & Security ──────────────────
             PermissionSeeder::class,
@@ -45,6 +46,7 @@ class DatabaseSeeder extends Seeder
             AccountingPeriodSeeder::class,
             BankAccountSeeder::class,
             WarehouseSeeder::class,
+            JobSeede::class,
         ]);
 
         $this->command->info('');

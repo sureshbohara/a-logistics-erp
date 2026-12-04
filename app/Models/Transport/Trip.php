@@ -7,7 +7,17 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\{HasTenantAndAudit, HasNumbering};
+
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasNumbering,
+    HasDocumentUpload, 
+    HasStatusHistory, 
+    Filterable
+};
+
 use App\Models\Auth\Tenant;
 use App\Models\Organization\{Branch, Employee};
 use App\Models\Jobs\Job;
@@ -15,7 +25,8 @@ use App\Models\Shipment\Shipment;
 
 class Trip extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit, HasNumbering;
+    use HasUuids, SoftDeletes, HasUuidRouteKey, HasTenantAndAudit;
+    use HasNumbering, HasDocumentUpload, HasStatusHistory, Filterable;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'trip_number', 'job_id', 'shipment_id',

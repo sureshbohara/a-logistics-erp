@@ -7,13 +7,23 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Traits\HasTenantAndAudit;
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasNumbering,
+    HasDocumentUpload, 
+    HasStatusHistory, 
+    Filterable
+};
+
 use App\Models\Auth\Tenant;
 use App\Models\Organization\Branch;
 
 class Vehicle extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit;
+    use HasUuids, SoftDeletes, HasUuidRouteKey, HasTenantAndAudit;
+    use HasNumbering, HasDocumentUpload, HasStatusHistory, Filterable;
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'vehicle_number', 'vehicle_type', 'vehicle_category',

@@ -24,8 +24,8 @@ export default function FormInput({
     const rightPadding = type === 'password' && onTogglePassword ? 'pr-10' : 'pr-4';
 
     const baseClasses = cn(
-        'form-input', 
-        leftPadding, 
+        'form-input',
+        leftPadding,
         rightPadding,
         error && 'border-red-500 focus:border-red-500 focus:ring-red-500/20 dark:focus:ring-red-900/30'
     );
@@ -43,7 +43,7 @@ export default function FormInput({
                             disabled={disabled}
                             placeholder={placeholder}
                             autoComplete={autoComplete}
-                            className={baseClasses} 
+                            className={baseClasses}
                         />
                         {onTogglePassword && (
                             <button
@@ -60,23 +60,27 @@ export default function FormInput({
 
             case 'select':
                 return (
-                    <>
-                        <select
-                            name={name}
-                            value={String(value)}
-                            onChange={(e) => onChange(e.target.value)}
-                            disabled={disabled}
-                            className={cn(baseClasses, 'appearance-none cursor-pointer')}
-                        >
-                            <option value="">Select an option</option>
-                            {options.map((opt) => (
-                                <option key={opt.value} value={opt.value}>
-                                    {opt.label}
-                                </option>
-                            ))}
-                        </select>
-                       
-                    </>
+                    <select
+                        name={name}
+                        value={String(value)}
+                        onChange={(e) => onChange(e.target.value)}
+                        disabled={disabled}
+                        className={cn(baseClasses, 'appearance-none cursor-pointer')}
+                    >
+                        {placeholder && (
+                            <option key="__default__" value="">
+                                {placeholder}
+                            </option>
+                        )}
+                        {options.map((opt, index) => (
+                            <option
+                                key={opt.value ?? `opt-${index}`}
+                                value={opt.value}
+                            >
+                                {opt.label}
+                            </option>
+                        ))}
+                    </select>
                 );
 
             case 'textarea':
@@ -88,7 +92,7 @@ export default function FormInput({
                         rows={rows}
                         disabled={disabled}
                         placeholder={placeholder}
-                        className={cn(baseClasses, 'resize-none pt-2.5')} 
+                        className={cn(baseClasses, 'resize-none pt-2.5')}
                     />
                 );
 
@@ -115,7 +119,7 @@ export default function FormInput({
                     {label} {required && <span className="text-red-500">*</span>}
                 </label>
             )}
-            
+
             <div className="relative">
                 {hasLeftIcon && (
                     <Icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />

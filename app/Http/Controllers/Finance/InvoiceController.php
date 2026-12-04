@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\InvoiceRequest;
 use App\Models\Finance\Invoice;
 use App\Services\Finance\InvoiceService;
+use App\Services\Approval\ApprovalService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
 class InvoiceController extends Controller
 {
-    public function __construct(protected InvoiceService $service) {}
+    
+
+    public function __construct(protected InvoiceService $service,protected ApprovalService $approvalService) {}
 
     public function index(Request $request)
     {
@@ -55,9 +58,21 @@ class InvoiceController extends Controller
         ]);
     }
 
-    public function update(InvoiceRequest $request, Invoice $invoice)
-    {
+    public function update(InvoiceRequest $request, Invoice $invoice){
+        $oldStatus = $invoice->status;
+        $newStatus = $request->status;
         $this->service->update($invoice, $request->validated());
+        if ($oldStatus === 'draft' && $newStatus === 'sent') {
+            try {
+                $this->approvalService->createRequest(
+                    'Invoice', 
+                    $invoice->id,
+                    $request->notes ?? 'Invoice approval request'
+                );
+            } catch (\Exception $e) {
+                return back()->with('error', 'Invoice updated, but Approval failed: ' . $e->getMessage());
+            }
+        }
         return redirect()->route('finance.invoices.index')->with('success', 'Invoice updated successfully.');
     }
 

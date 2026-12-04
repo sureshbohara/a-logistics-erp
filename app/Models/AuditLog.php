@@ -5,12 +5,13 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, MorphTo};
+use App\Traits\HasTenantAndAudit;
 
 class AuditLog extends Model
 {
-    use HasUuids;
+    use HasUuids, HasTenantAndAudit;
 
-    protected $table = 'activity_logs';
+    protected $table = 'activity_logs'; 
 
     protected $fillable = [
         'tenant_id', 'user_id', 'subject_type', 'subject_id', 'event',
@@ -25,10 +26,19 @@ class AuditLog extends Model
         'metadata' => 'array',
     ];
 
-    public function auditable(): MorphTo { return $this->morphTo(null, 'subject_type', 'subject_id'); }
+    public function auditable(): MorphTo 
+    { 
+        return $this->morphTo(null, 'subject_type', 'subject_id'); 
+    }
 
-    public function subject(): MorphTo { return $this->morphTo(null, 'subject_type', 'subject_id'); }
+    public function subject(): MorphTo 
+    { 
+        return $this->morphTo(null, 'subject_type', 'subject_id'); 
+    }
 
-    public function user(): BelongsTo { return $this->belongsTo(Auth\User::class); }
-    
+
+    public function user(): BelongsTo 
+    { 
+        return $this->belongsTo(\App\Models\Auth\User::class, 'user_id'); 
+    }
 }

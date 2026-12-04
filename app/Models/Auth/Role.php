@@ -8,10 +8,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, BelongsToMany, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Traits\HasTenantAndAudit;
-
+use App\Traits\AuditTrait;
 class Role extends Model
 {
-    use HasUuids, SoftDeletes, HasTenantAndAudit;
+    use HasUuids, SoftDeletes, HasTenantAndAudit, AuditTrait;
 
     protected $fillable = [
         'tenant_id', 'role_name', 'role_code', 'description',

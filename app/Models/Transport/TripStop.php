@@ -5,11 +5,16 @@ namespace App\Models\Transport;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\HasTenantAndAudit;
+
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit
+};
 
 class TripStop extends Model
 {
-    use HasUuids, HasTenantAndAudit;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
 
     protected $fillable = [
         'tenant_id', 'trip_id', 'sequence', 'stop_type', 'location_name',

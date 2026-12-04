@@ -4,15 +4,27 @@ namespace App\Http\Controllers\Finance;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\PaymentRequest;
+use App\Models\Finance\Bill;
+use App\Models\Finance\Invoice;
 use App\Models\Finance\Payment;
 use App\Services\Finance\PaymentService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
+
 
 class PaymentController extends Controller
 {
-    public function __construct(protected PaymentService $service) {}
+  
+    protected PaymentService $service;
 
+  
+    public function __construct(PaymentService $service)
+    {
+        $this->service = $service;
+    }
+
+  
     public function index(Request $request)
     {
         return Inertia::render('Finance/Payments/Index', [
@@ -22,59 +34,104 @@ class PaymentController extends Controller
         ]);
     }
 
+   
     public function create()
     {
+        $tenantId = Auth::user()->tenant_id;
+
         return Inertia::render('Finance/Payments/Form', [
             'payment' => null,
             ...$this->service->getDropdownData(),
+            'invoices' => Invoice::where('tenant_id', $tenantId)
+                ->whereIn('status', ['sent', 'partial', 'overdue'])
+                ->select('id', 'invoice_number', 'customer_id', 'total_amount', 'balance_amount', 'status')
+                ->orderBy('invoice_date', 'desc')
+                ->get(),
+            'bills' => Bill::where('tenant_id', $tenantId)
+                ->whereIn('status', ['received', 'partial', 'overdue'])
+                ->select('id', 'bill_number', 'supplier_id', 'total_amount', 'balance_amount', 'status')
+                ->orderBy('bill_date', 'desc')
+                ->get(),
         ]);
     }
 
+   
     public function store(PaymentRequest $request)
     {
         $this->service->create($request->validated());
-        return redirect()->route('finance.payments.index')->with('success', 'Payment created successfully.');
+
+        return redirect()
+            ->route('finance.payments.index')
+            ->with('success', 'Payment created successfully.');
     }
 
     public function show(Payment $payment)
     {
+        $payment->load([
+            'customer',
+            'supplier',
+            'branch',
+            'currency',
+            'journalEntry',
+            'allocations.document',
+        ]);
+
         return Inertia::render('Finance/Payments/Show', [
-            'payment' => $payment->load([
-                'customer', 'supplier', 'branch', 'currency', 'journalEntry',
-                'allocations.document',
-            ]),
+            'payment' => $payment,
         ]);
     }
 
+  
     public function edit(Payment $payment)
     {
+        $tenantId = Auth::user()->tenant_id;
+
         return Inertia::render('Finance/Payments/Form', [
-            'payment' => $payment,
+            'payment' => $payment->load('allocations'),
             ...$this->service->getDropdownData(),
+            'invoices' => Invoice::where('tenant_id', $tenantId)
+                ->whereIn('status', ['sent', 'partial', 'overdue'])
+                ->select('id', 'invoice_number', 'customer_id', 'total_amount', 'balance_amount', 'status')
+                ->orderBy('invoice_date', 'desc')
+                ->get(),
+            'bills' => Bill::where('tenant_id', $tenantId)
+                ->whereIn('status', ['received', 'partial', 'overdue'])
+                ->select('id', 'bill_number', 'supplier_id', 'total_amount', 'balance_amount', 'status')
+                ->orderBy('bill_date', 'desc')
+                ->get(),
         ]);
     }
 
+  
     public function update(PaymentRequest $request, Payment $payment)
     {
         $this->service->update($payment, $request->validated());
-        return redirect()->route('finance.payments.index')->with('success', 'Payment updated successfully.');
+
+        return redirect()
+            ->route('finance.payments.index')
+            ->with('success', 'Payment updated successfully.');
     }
 
+  
     public function destroy(Payment $payment)
     {
         $this->service->delete($payment);
+
         return back()->with('success', 'Payment deleted successfully.');
     }
+
 
     public function confirm(Payment $payment)
     {
         $this->service->confirm($payment);
+
         return back()->with('success', 'Payment confirmed successfully.');
     }
 
     public function reconcile(Payment $payment)
     {
         $this->service->reconcile($payment);
+
         return back()->with('success', 'Payment reconciled successfully.');
     }
 }

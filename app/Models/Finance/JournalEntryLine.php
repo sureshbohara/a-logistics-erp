@@ -5,11 +5,12 @@ namespace App\Models\Finance;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Traits\HasTenantAndAudit;
+use App\Traits\{HasTenantAndAudit, HasUuidRouteKey, AuditTrait};
+
 
 class JournalEntryLine extends Model
 {
-    use HasUuids, HasTenantAndAudit;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit, AuditTrait;
 
     protected $fillable = [
         'tenant_id', 'journal_entry_id', 'account_id', 'cost_center_id',

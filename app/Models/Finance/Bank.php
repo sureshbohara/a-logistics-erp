@@ -8,9 +8,19 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use App\Models\Organization\Country;
 
+
+use App\Traits\{
+    HasUuidRouteKey,
+    HasTenantAndAudit,
+    HasActiveScope,    
+    Filterable         
+};
+
+
 class Bank extends Model
 {
-    use HasUuids;
+    use HasUuids, HasUuidRouteKey, HasTenantAndAudit;
+    use HasActiveScope, Filterable;
 
     protected $fillable = [
         'country_id', 'bank_name', 'bank_code', 'swift_code', 'branch_name',

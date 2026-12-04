@@ -6,11 +6,12 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, MorphTo};
+use App\Traits\HasTenantAndAudit
 use App\Models\Auth\Tenant;
 
 class ActivityLog extends Model
 {
-    use HasUuids;
+    use HasUuids, HasTenantAndAudit;
 
     protected $fillable = [
         'tenant_id', 'user_id', 'event', 'subject_type', 'subject_id',
