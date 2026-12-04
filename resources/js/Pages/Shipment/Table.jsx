@@ -1,6 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Eye, Pencil, Trash2, Ship, Plane, Truck, Package, User, ArrowRight } from 'lucide-react';
-import { formatDisplayDate } from '@/Utils/date';
+import { formatDisplayDate } from '../../Utils/date.js';
 import { SHIPMENT_STATUS_OPTIONS } from '@/constants/options';
 
 const STATUS_STYLES = {
