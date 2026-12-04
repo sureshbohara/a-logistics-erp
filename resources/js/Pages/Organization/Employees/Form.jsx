@@ -7,7 +7,7 @@ import Button from '@/Components/Shared/Button';
 import { User, Briefcase, Save, ArrowLeft, Loader2, Camera, X, AlertCircle } from 'lucide-react';
 import { GENDER_OPTIONS, EMPLOYMENT_TYPES } from '@/constants/options';
 import { formatDate } from '@/Utils/date';
-import { useImageUpload } from '@/hooks/useImageUpload'; 
+import { useImageUpload } from '@/Hooks/useImageUpload'; 
 
 export default function EmployeeForm({ employee, branches, departments, designations, managers }) {
     const isEdit = !!employee;

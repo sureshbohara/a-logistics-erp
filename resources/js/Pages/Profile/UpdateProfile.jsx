@@ -5,7 +5,7 @@ import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
 import { User, Camera, Save, X, AlertCircle, Loader2 } from 'lucide-react';
 import { GENDER_OPTIONS } from '@/constants/options';
-import { useImageUpload } from '@/hooks/useImageUpload';
+import { useImageUpload } from '@/Hooks/useImageUpload';
 
 export default function UpdateProfile({ user }) {
     const { fileInputRef, previewImage, handleImageChange, removeImage } = useImageUpload(user?.profile_image);
