@@ -9,13 +9,14 @@ import {
 import AppLayout from '@/Components/Layouts/AppLayout';
 
 const formatCurrency = (amount) => {
-    if (!amount) return 'NPR 0';
-    if (amount >= 1000000) return `NPR ${(amount / 1000000).toFixed(1)}M`;
-    if (amount >= 1000) return `NPR ${(amount / 1000).toFixed(0)}k`;
-    return `NPR ${amount.toLocaleString()}`;
+    if (amount === null || amount === undefined) return 'NPR 0';
+    const num = parseFloat(amount);
+    if (num >= 1000000) return `NPR ${(num / 1000000).toFixed(1)}M`;
+    if (num >= 1000) return `NPR ${(num / 1000).toFixed(0)}k`;
+    return `NPR ${num.toLocaleString()}`;
 };
 
-export default function Dashboard({ stats, financials, alerts, jobStats, recentActivities, chartData }) {
+export default function Dashboard({ stats, financials, alerts, jobStats, recentActivities, chartData, topActiveJobs }) {
     
     const primaryStats = [
         { 
@@ -35,20 +36,21 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
             trend: 'up', trendValue: '+8.2%' 
         },
         { 
-            name: 'Pending Approvals', // Phase 1
+            name: 'Net Profit', 
+            value: formatCurrency(stats?.monthly_net_profit), 
+            subtitle: `Exp: ${formatCurrency(stats?.monthly_expenses)}`, 
+            icon: TrendingUp, 
+            color: (stats?.monthly_net_profit || 0) >= 0 ? 'from-emerald-500 to-emerald-600' : 'from-red-500 to-red-600', 
+            trend: (stats?.monthly_net_profit || 0) >= 0 ? 'up' : 'down', 
+            trendValue: (stats?.monthly_net_profit || 0) >= 0 ? 'Profitable' : 'Loss' 
+        },
+        { 
+            name: 'Pending Approvals', 
             value: stats?.pending_approvals || 0, 
             subtitle: `${stats?.approved_today || 0} approved by you today`, 
             icon: ClipboardCheck, 
             color: 'from-purple-500 to-purple-600', 
             trend: 'down', trendValue: 'Action needed' 
-        },
-        { 
-            name: 'Active Customers', 
-            value: stats?.active_customers || 0, 
-            subtitle: 'Registered clients', 
-            icon: Briefcase, 
-            color: 'from-amber-500 to-amber-600', 
-            trend: 'up', trendValue: 'Growing' 
         },
     ];
 
@@ -114,7 +116,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
             <Head title="Dashboard Overview" />
             <div className="space-y-6">
                 
-               
+                {/* 1. Primary Stats */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                     {primaryStats.map((stat, index) => {
                         const Icon = stat.icon;
@@ -137,7 +139,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                     })}
                 </div>
 
-             
+           
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-6">
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
@@ -188,7 +190,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                     </div>
                 </div>
 
-        
+      
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                     <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
                         {criticalAlerts.map((alert, index) => {
@@ -248,8 +250,9 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                     </div>
                 </div>
 
-            
+      
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    {/* Chart */}
                     <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-6">
                             <div>
@@ -284,38 +287,71 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                         )}
                     </div>
 
-                    <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
-                        <div className="flex items-center justify-between mb-4">
-                            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                                <Activity className="w-5 h-5 text-blue-500" /> Live Activity
-                            </h2>
-                            <span className="flex items-center text-xs text-green-600 dark:text-green-400">
-                                <span className="w-2 h-2 bg-green-500 rounded-full mr-1.5 animate-pulse"></span> Real-time
-                            </span>
+      
+                    <div className="space-y-6">
+                
+                        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                    <Briefcase className="w-5 h-5 text-purple-500" /> Top Active Jobs
+                                </h3>
+                                <Link href={route('jobs.index')} className="text-xs text-blue-600 hover:underline">View All</Link>
+                            </div>
+                            <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar pr-2">
+                                {topActiveJobs && topActiveJobs.length > 0 ? (
+                                    topActiveJobs.map((job) => (
+                                        <Link key={job.id} href={route('jobs.show', job.id)} className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors border border-transparent hover:border-gray-200 dark:hover:border-slate-600">
+                                            <div>
+                                                <p className="text-sm font-semibold text-gray-900 dark:text-white">{job.job_number}</p>
+                                                <p className="text-xs text-gray-500">{job.customer}</p>
+                                            </div>
+                                            <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                                                job.status === 'In Progress' ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300'
+                                            }`}>
+                                                {job.status}
+                                            </span>
+                                        </Link>
+                                    ))
+                                ) : (
+                                    <p className="text-sm text-gray-500 text-center py-4">No active jobs at the moment.</p>
+                                )}
+                            </div>
                         </div>
-                        <div className="space-y-3 max-h-72 overflow-y-auto custom-scrollbar pr-2">
-                            {recentActivities && recentActivities.length > 0 ? (
-                                recentActivities.map((activity) => {
-                                    const Icon = getActivityIcon(activity.icon);
-                                    const colorClass = getColorClasses(activity.color);
-                                    return (
-                                        <div key={activity.id} className={`flex items-start space-x-3 p-3 rounded-lg ${colorClass} transition-colors`}>
-                                            <div className="p-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm flex-shrink-0">
-                                                <Icon className="w-4 h-4" />
+
+                
+                        <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
+                            <div className="flex items-center justify-between mb-4">
+                                <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                                    <Activity className="w-5 h-5 text-blue-500" /> Live Activity
+                                </h2>
+                                <span className="flex items-center text-xs text-green-600 dark:text-green-400">
+                                    <span className="w-2 h-2 bg-green-500 rounded-full mr-1.5 animate-pulse"></span> Real-time
+                                </span>
+                            </div>
+                            <div className="space-y-3 max-h-64 overflow-y-auto custom-scrollbar pr-2">
+                                {recentActivities && recentActivities.length > 0 ? (
+                                    recentActivities.map((activity) => {
+                                        const Icon = getActivityIcon(activity.icon);
+                                        const colorClass = getColorClasses(activity.color);
+                                        return (
+                                            <div key={activity.id} className={`flex items-start space-x-3 p-3 rounded-lg ${colorClass} transition-colors`}>
+                                                <div className="p-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm flex-shrink-0">
+                                                    <Icon className="w-4 h-4" />
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm font-medium text-gray-900 dark:text-gray-200">
+                                                        <span className="font-semibold">{activity.user}</span> {activity.action.toLowerCase()} {activity.subject}
+                                                    </p>
+                                                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 truncate">{activity.description}</p>
+                                                    <p className="text-[10px] text-gray-400 mt-1">{activity.time}</p>
+                                                </div>
                                             </div>
-                                            <div className="flex-1 min-w-0">
-                                                <p className="text-sm font-medium text-gray-900 dark:text-gray-200">
-                                                    <span className="font-semibold">{activity.user}</span> {activity.action.toLowerCase()} {activity.subject}
-                                                </p>
-                                                <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 truncate">{activity.description}</p>
-                                                <p className="text-[10px] text-gray-400 mt-1">{activity.time}</p>
-                                            </div>
-                                        </div>
-                                    );
-                                })
-                            ) : (
-                                <p className="text-sm text-gray-500 text-center py-8">No recent activities.</p>
-                            )}
+                                        );
+                                    })
+                                ) : (
+                                    <p className="text-sm text-gray-500 text-center py-8">No recent activities.</p>
+                                )}
+                            </div>
                         </div>
                     </div>
                 </div>

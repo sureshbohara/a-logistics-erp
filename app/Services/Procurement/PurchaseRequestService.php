@@ -39,7 +39,6 @@ class PurchaseRequestService extends BaseService
         });
     }
 
-
     public function update($model, array $data): \Illuminate\Database\Eloquent\Model
     {
         return DB::transaction(function () use ($model, $data) {

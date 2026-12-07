@@ -69,7 +69,7 @@ export default function ExpenseForm({
     return (
         <AppLayout title={isEdit ? 'Edit Expense' : 'New Expense'}>
             <Head title={isEdit ? 'Edit Expense' : 'New Expense'} />
-            <div className="space-y-4">
+            <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <Breadcrumb title="Finance" subTitle={isEdit ? 'Edit Expense' : 'New Expense'} breadcrumbItems={[
                         { label: 'Dashboard', href: route('dashboard') },

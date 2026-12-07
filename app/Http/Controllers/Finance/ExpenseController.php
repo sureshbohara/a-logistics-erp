@@ -39,12 +39,7 @@ class ExpenseController extends Controller
         return redirect()->route('finance.expenses.index')->with('success', 'Expense created successfully.');
     }
 
-    public function show(Expense $expense)
-    {
-        return Inertia::render('Finance/Expenses/Show', [
-            'expense' => $expense->load(['items', 'employee', 'category', 'currency', 'job','department']),
-        ]);
-    }
+  
 
     public function edit(Expense $expense)
     {

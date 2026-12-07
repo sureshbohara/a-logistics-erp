@@ -58,8 +58,8 @@ export default function TrackingsTab({ shipment, locations = [], countries = [] 
                                 <span>{getEventIcon(t.event_type)}</span>
                             </div>
                             <div className={`p-4 rounded-lg border transition-all hover:shadow-md ${
-                                t.status === 'delivered' ? 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800' : 
-                                t.status === 'exception' ? 'bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800' : 
+                                t.status === 'delivered' ? 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800' :
+                                t.status === 'exception' ? 'bg-red-50 dark:bg-red-900/10 border-red-200 dark:border-red-800' :
                                 'bg-white dark:bg-slate-800 border-gray-200 dark:border-slate-700'
                             }`}>
                                 <div className="flex justify-between items-start gap-3">
@@ -120,12 +120,12 @@ export default function TrackingsTab({ shipment, locations = [], countries = [] 
                 </div>
             )}
 
-            <TrackingModal 
-                isOpen={modalOpen} 
-                onClose={() => setModalOpen(false)} 
-                shipment={shipment} 
-                locations={locations} 
-                countries={countries} 
+            <TrackingModal
+                isOpen={modalOpen}
+                onClose={() => setModalOpen(false)}
+                shipment={shipment}
+                locations={locations}
+                countries={countries}
             />
         </div>
     );

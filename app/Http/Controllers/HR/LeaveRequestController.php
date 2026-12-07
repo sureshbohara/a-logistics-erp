@@ -4,6 +4,7 @@ namespace App\Http\Controllers\HR;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\HR\LeaveRequestRequest;
+use App\Http\Requests\HR\LeaveActionRequest;
 use App\Models\HR\{LeaveRequest, WorkingHour, Holiday};
 use App\Services\HR\LeaveRequestService;
 use Illuminate\Http\Request;
@@ -56,21 +57,19 @@ class LeaveRequestController extends Controller
             : back()->with('error', 'Failed to delete leave request.');
     }
 
-    public function approve(LeaveRequest $leaveRequest)
-    {
+    public function approve(LeaveActionRequest $request, LeaveRequest $leaveRequest){
         try {
-            $this->service->approve($leaveRequest);
-            return back()->with('success', 'Leave approved.');
+            $this->service->approve($leaveRequest, $request->input('remarks'));
+            return back()->with('success', 'Leave approved successfully.');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }
     }
 
-    public function reject(Request $request, LeaveRequest $leaveRequest)
-    {
+    public function reject(LeaveActionRequest $request, LeaveRequest $leaveRequest){
         try {
-            $this->service->reject($leaveRequest, $request->get('approval_remarks'));
-            return back()->with('success', 'Leave rejected.');
+            $this->service->reject($leaveRequest, $request->input('remarks'));
+            return back()->with('success', 'Leave rejected successfully.');
         } catch (\Exception $e) {
             return back()->with('error', $e->getMessage());
         }

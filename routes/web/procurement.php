@@ -35,6 +35,9 @@ Route::prefix('procurement')->name('procurement.')->group(function () {
     Route::get('purchase-orders/{purchaseOrder}/items', [GoodsReceiptController::class, 'getPOItems'])
         ->name('purchase-orders.items');
 
+    Route::post('goods-receipts/{goodsReceipt}/cancel', [GoodsReceiptController::class, 'cancel'])
+    ->name('goods-receipts.cancel');
+
     // Procurement Expenses
     Route::resource('expenses', ProcurementExpenseController::class);
     Route::post('expenses/{expense}/approve', [ProcurementExpenseController::class, 'approve'])->name('expenses.approve');

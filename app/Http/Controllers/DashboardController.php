@@ -22,18 +22,25 @@ class DashboardController extends Controller
         $tenantId = $user->tenant_id;
 
 
-        $monthlyRevenue = Invoice::where('tenant_id', $tenantId)
+        $monthlyRevenue = (float) Invoice::where('tenant_id', $tenantId)
             ->whereMonth('invoice_date', Carbon::now()->month)
             ->sum('total_amount');
 
+        $monthlyExpenses = (float) Bill::where('tenant_id', $tenantId)
+            ->whereMonth('bill_date', Carbon::now()->month)
+            ->sum('total_amount');
+
+        $monthlyNetProfit = $monthlyRevenue - $monthlyExpenses;
+
+    
         $stats = [
             'total_jobs' => Job::where('tenant_id', $tenantId)->count(),
-            'monthly_revenue' => (float) $monthlyRevenue,
+            'monthly_revenue' => $monthlyRevenue,
+            'monthly_expenses' => $monthlyExpenses,
+            'monthly_net_profit' => $monthlyNetProfit,
             'pending_invoices_count' => Invoice::where('tenant_id', $tenantId)->where('status', '!=', 'paid')->count(),
             'pending_invoices_amount' => (float) Invoice::where('tenant_id', $tenantId)->where('status', '!=', 'paid')->sum('balance_amount'),
             'active_customers' => Customer::where('tenant_id', $tenantId)->where('status', 'active')->count(),
-            
-        
             'pending_approvals' => ApprovalRequest::where('tenant_id', $tenantId)
                 ->whereIn('status', ['pending', 'in_progress'])->count(),
             'approved_today' => Approval::where('tenant_id', $tenantId)
@@ -42,7 +49,7 @@ class DashboardController extends Controller
                 ->where('decision', 'approved')->count(),
         ];
 
-   
+     
         $financials = [
             'receivables' => (float) Invoice::where('tenant_id', $tenantId)
                 ->whereIn('status', ['sent', 'partial', 'overdue'])->sum('balance_amount'),
@@ -52,7 +59,7 @@ class DashboardController extends Controller
                 ->where('is_active', true)->sum('current_balance'),
         ];
 
-    
+  
         $alerts = [
             'low_stock_items' => InventoryItem::where('tenant_id', $tenantId)
                 ->whereColumn('current_stock', '<=', 'minimum_stock')->count(),
@@ -62,7 +69,7 @@ class DashboardController extends Controller
                 ->where('status', 'in_transit')->count(),
         ];
 
-     
+
         $jobStats = [
             'draft' => Job::where('tenant_id', $tenantId)->where('status', 'draft')->count(),
             'open' => Job::where('tenant_id', $tenantId)->where('status', 'open')->count(),
@@ -70,8 +77,9 @@ class DashboardController extends Controller
             'completed' => Job::where('tenant_id', $tenantId)->where('status', 'completed')->count(),
         ];
 
-   
+ 
         $recentActivities = AuditLog::where('tenant_id', $tenantId)
+            ->select('id', 'event', 'subject_type', 'description', 'user_id', 'created_at')
             ->with('user:id,username,email')
             ->latest('created_at')
             ->limit(8)
@@ -94,7 +102,7 @@ class DashboardController extends Controller
                 ];
             });
 
-    
+     
         $sixMonthsAgo = Carbon::now()->subMonths(5)->startOfMonth();
         $rawInvoices = Invoice::where('tenant_id', $tenantId)
             ->where('invoice_date', '>=', $sixMonthsAgo)
@@ -113,6 +121,20 @@ class DashboardController extends Controller
             ]);
         }
 
+  
+        $topActiveJobs = Job::where('tenant_id', $tenantId)
+            ->whereIn('status', ['open', 'in_progress'])
+            ->with(['customer:id,company_name'])
+            ->orderBy('updated_at', 'desc')
+            ->limit(5)
+            ->get(['id', 'job_number', 'status', 'customer_id'])
+            ->map(fn($job) => [
+                'id' => $job->id,
+                'job_number' => $job->job_number,
+                'customer' => $job->customer?->company_name ?? 'Unknown Client',
+                'status' => str_replace('_', ' ', ucfirst($job->status)),
+            ]);
+
         return Inertia::render('Dashboard/Index', [
             'stats' => $stats,
             'financials' => $financials,
@@ -120,6 +142,7 @@ class DashboardController extends Controller
             'jobStats' => $jobStats,
             'recentActivities' => $recentActivities,
             'chartData' => $chartData,
+            'topActiveJobs' => $topActiveJobs, 
         ]);
     }
 }

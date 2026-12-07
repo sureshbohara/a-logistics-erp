@@ -4,51 +4,54 @@ namespace Database\Seeders;
 
 use App\Models\Auth\Permission;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Str;
 
 class PermissionSeeder extends Seeder
 {
     public function run(): void
     {
         $modules = [
-            // Core
-            'dashboard', 'users', 'roles', 'permissions', 'settings',
-            
-            // Organization
-            'tenants', 'branches', 'departments', 'designations', 'employees',
-            
+            // Core & System
+            'dashboard', 'system', 'tenants', 'users', 'roles', 'permissions', 'settings', 
+            'audit_logs', 'login_history', 'notifications', 'number_sequences', 'file_uploads',
+
+            // Organization & HR
+            'organization', 'branches', 'departments', 'designations', 'employees',
+            'attendance', 'leaves', 'biometric', 'leave_requests', 'leave_types', 'leave_balances', 
+            'holidays', 'working_hours', 'salary_components', 'salaries', 'payroll', 
+            'employee_loans', 'reimbursements', 'employee_bank_details',
+
             // CRM
-            'customers', 'suppliers', 'leads', 'follow_ups',
-            
-            // Jobs
-            'jobs', 'job_assignments', 'job_costs', 'job_revenues', 'job_documents',
-            
-            // Procurement
-            'purchase_requests', 'quotations', 'purchase_orders', 'goods_receipts',
-            
-            // Freight
-            'shipments', 'bookings', 'containers', 'tracking',
-            
-            // Customs
-            'customs_cases', 'declarations', 'customs_payments', 'goods_release',
-            
+            'crm', 'customers', 'suppliers', 'leads', 'quotations', 'follow_ups',
+
+            // Operations & Jobs
+            'operations', 'jobs', 'job_assignments', 'job_costs', 'job_revenues', 'job_documents',
+
+            // Freight & Customs
+            'shipments', 'bookings', 'containers', 'tracking', 
+            'customs', 'customs_cases', 'declarations', 'customs_payments', 'goods_release',
+
             // Transport
-            'vehicles', 'drivers', 'trips', 'fuel', 'carrying',
-            
-            // D2D
-            'pickups', 'deliveries', 'pod',
-            
+            'transport', 'vehicles', 'drivers', 'trips', 'fuel', 'carrying',
+
+            // Procurement
+            'procurement', 'purchase_requests', 'supplier_quotations', 'purchase_orders', 'goods_receipts', 'procurement_expenses',
+
+            // Inventory
+            'inventory', 'warehouses',
+
             // Finance
-            'accounts', 'bank_accounts', 'invoices', 'bills', 'payments', 'journals', 'expense_claims',
-            
-            // Workflow
-            'approvals', 'sla',
-            
-            // System
-            'number_sequences', 'audit_logs', 'file_uploads', 'notifications',
-            
-            // Masters
-            'countries', 'currencies', 'payment_terms', 'tax_rates',
+            'finance', 'accounts', 'chart_of_accounts', 'journal_entries', 'invoices', 'bills', 
+            'payments', 'expenses', 'bank_accounts', 'bank_reconciliations', 'expense_claims',
+
+            // Master Data
+            'master_data', 'countries', 'currencies', 'locations', 'charge_codes', 'tax_rates', 'payment_terms',
+
+            // Reports 
+            'reports', 'job_profitability', 'revenue_cost', 'transport_pl', 'inventory_valuation', 
+            'payroll_summary', 'receivable_aging', 'attendance_summary', 'payable_aging', 'vehicle_utilization',
+
+            // Workflow & Approvals
+            'approvals', 'pending_approvals', 'approval_history', 'workflows', 'sla',
         ];
 
         $actions = ['view', 'create', 'edit', 'delete', 'export', 'approve'];

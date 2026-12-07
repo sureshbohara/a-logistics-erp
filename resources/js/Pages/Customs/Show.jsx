@@ -41,7 +41,13 @@ const TABS = [
     { key: 'release', label: 'Release', icon: CheckCircle },
 ];
 
-export default function CustomsShow({ case: customsCase, currencies = [], hsCodes = [], countries = [] }) {
+export default function CustomsShow({
+    case: customsCase,
+    canBeReleased = false,
+    currencies = [],
+    hsCodes = [],
+    countries = []
+}) {
     const [activeTab, setActiveTab] = useState('overview');
 
     return (
@@ -120,7 +126,9 @@ export default function CustomsShow({ case: customsCase, currencies = [], hsCode
                         {activeTab === 'declarations' && <DeclarationsTab customsCase={customsCase} currencies={currencies} />}
                         {activeTab === 'duty-taxes' && <DutyTaxesTab customsCase={customsCase} currencies={currencies} hsCodes={hsCodes} />}
                         {activeTab === 'payments' && <PaymentsTab customsCase={customsCase} currencies={currencies} />}
-                        {activeTab === 'release' && <ReleaseTab customsCase={customsCase} />}
+                        {activeTab === 'release' && (
+                            <ReleaseTab customsCase={customsCase} canBeReleased={canBeReleased} />
+                        )}
                     </div>
                 </div>
             </div>

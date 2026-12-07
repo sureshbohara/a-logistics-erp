@@ -138,6 +138,7 @@ return new class extends Migration
             $table->string('reference_type', 100)->nullable();
             $table->uuid('reference_id')->nullable();
             $table->text('description');
+            $table->string('entry_type', 50)->nullable();
             $table->foreignUuid('currency_id')->constrained('currencies')->restrictOnDelete();
             $table->decimal('exchange_rate', 16, 6)->default(1);
             $table->decimal('total_debit', 18, 2)->default(0);
@@ -149,7 +150,7 @@ return new class extends Migration
             $table->softDeletes();
             $table->uuid('created_by')->nullable();
             $table->uuid('updated_by')->nullable();
-            $table->unique(['tenant_id', 'entry_number']);
+            $table->index(['tenant_id', 'reference_type', 'reference_id', 'entry_type']);
         });
 
         Schema::create('journal_entry_lines', function (Blueprint $table) {

@@ -34,6 +34,8 @@ Route::middleware('web')->group(function () {
         require __DIR__ . '/web/hr.php';
         require __DIR__ . '/web/notification.php';
         require __DIR__ . '/web/inventory.php';
+        require __DIR__ . '/web/biometric.php';
+        require __DIR__ . '/web/reports.php';
     });
 });
 

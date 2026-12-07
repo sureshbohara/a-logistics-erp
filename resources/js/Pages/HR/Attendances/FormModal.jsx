@@ -199,7 +199,7 @@ export default function AttendanceFormModal({
                     return null;
                 })()}
 
-                <FormInput label="Remarks" name="remarks" type="textarea" rows={2}
+                <FormInput label="Remarks" name="remarks" type="text" 
                     value={formData.remarks}
                     onChange={(v) => setFormData({ ...formData, remarks: v })}
                     error={errors.remarks}

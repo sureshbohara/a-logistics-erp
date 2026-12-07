@@ -25,8 +25,10 @@ export default function ApprovalModal({ isOpen, onClose, action, request }) {
         const routeName = isApprove
             ? 'hr.leave-requests.approve'
             : 'hr.leave-requests.reject';
+            
         router.post(route(routeName, { leaveRequest: request.id }), {
-            approval_remarks: remarks || null,
+            action: isApprove ? 'approve' : 'reject', 
+            remarks: remarks || null,                 
         }, {
             preserveScroll: true,
             onSuccess: () => { setProcessing(false); onClose(); },
@@ -36,8 +38,8 @@ export default function ApprovalModal({ isOpen, onClose, action, request }) {
 
     if (!request) return null;
 
-    const emp = request.employee;
-    const leaveType = request.leaveType ?? request.leave_type;   
+    const emp = request.employee ?? {};
+    const leaveType = request.leaveType ?? request.leave_type ?? {};   
 
     return (
         <Modal isOpen={isOpen} onClose={onClose}
@@ -65,7 +67,7 @@ export default function ApprovalModal({ isOpen, onClose, action, request }) {
                     <div className="flex justify-between">
                         <span className="text-gray-500">Employee</span>
                         <span className="font-medium text-gray-900 dark:text-white">
-                            {emp?.first_name} {emp?.last_name}
+                            {emp?.first_name ?? '—'} {emp?.last_name ?? ''}
                         </span>
                     </div>
                     <div className="flex justify-between">

@@ -28,7 +28,6 @@ class CustomsCaseController extends Controller
         ]);
     }
 
-
     public function store(CustomsCaseRequest $request){
         $this->service->create($request->validated());
         return redirect()->route('customs.cases.index')->with('success', 'Customs case created successfully.');
@@ -45,9 +44,37 @@ class CustomsCaseController extends Controller
                 'payments.currency',
                 'release.releasedBy',
             ]),
-            'currencies' => \App\Models\Organization\Currency::active()->select('id', 'code', 'name')->get(),
-            'hsCodes' => \App\Models\Master\HsCode::active()->select('id', 'hs_code', 'description')->get(),
-            'countries' => \App\Models\Organization\Country::active()->select('id', 'country_name')->get(),
+
+            'canBeReleased' => $this->service->canBeReleased($case),
+
+            'currencies' => \App\Models\Organization\Currency::active()
+                ->select('id', 'code', 'name')
+                ->get()
+                ->map(fn($c) => [
+                    'id'    => (string) $c->id,
+                    'value' => (string) $c->id,
+                    'code'  => $c->code,
+                    'name'  => $c->name,
+                    'label' => "{$c->code} - {$c->name}",
+                ])->values(),
+
+            'hsCodes' => \App\Models\Master\HsCode::active()
+                ->select('id', 'hs_code', 'description')
+                ->get()
+                ->map(fn($h) => [
+                    'value'       => (string) $h->id,
+                    'hs_code'     => $h->hs_code,
+                    'description' => $h->description,
+                    'label'       => "{$h->hs_code} - {$h->description}",
+                ])->values(),
+
+            'countries' => \App\Models\Organization\Country::active()
+                ->select('id', 'country_name')
+                ->get()
+                ->map(fn($c) => [
+                    'value' => (string) $c->id,
+                    'label' => $c->country_name,
+                ])->values(),
         ]);
     }
 
@@ -57,7 +84,6 @@ class CustomsCaseController extends Controller
             ...$this->service->getDropdownData(),
         ]);
     }
-
 
     public function update(CustomsCaseRequest $request, CustomsCase $case){
         $this->service->update($case, $request->validated());
@@ -73,11 +99,11 @@ class CustomsCaseController extends Controller
         $request->validate([
             'status' => 'required|in:draft,documents_pending,documents_verified,declaration_submitted,duty_assessed,duty_paid,inspection_required,inspection_completed,cleared,released,held,cancelled',
         ]);
-        
+
         $this->service->update($case, [
             'status' => $request->status,
         ]);
-        
+
         return back()->with('success', 'Status updated successfully.');
     }
 }

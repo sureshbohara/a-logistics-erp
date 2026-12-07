@@ -14,16 +14,16 @@ const BOOKING_STATUS = [
 
 export default function BookingModal({ isOpen, onClose, shipment, suppliers = [], locations = [] }) {
     const today = new Date().toISOString().split('T')[0];
-    
+
     const [formData, setFormData] = useState({
-        booking_number: '', 
+        booking_number: '',
         carrier_id: '',
-        carrier_reference: '', 
+        carrier_reference: '',
         booking_date: today,
         departure_date: '',
         arrival_date: '',
-        origin_port: '',     
-        destination_port: '', 
+        origin_port: '',
+        destination_port: '',
         origin_airport: '',
         destination_airport: '',
         booking_status: 'pending',
@@ -60,118 +60,121 @@ export default function BookingModal({ isOpen, onClose, shipment, suppliers = []
         });
     };
 
+    const supplierOptions = suppliers.map(s => ({
+        value: String(s.value ?? s.id ?? ''),
+        label: s.label ?? s.company_name ?? '',
+    }));
 
-    const portOptions = locations.map(l => ({ 
-        value: l.location_name, 
-        label: `${l.location_code} - ${l.location_name}` 
+    const portOptions = locations.map(l => ({
+        value: l.location_name ?? l.value ?? '',
+        label: l.label ?? `${l.location_code} - ${l.location_name}`,
     }));
 
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Add Booking" size="lg">
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput 
-                        label="Booking Number" 
-                        name="booking_number" 
-                        value={formData.booking_number} 
-                        onChange={(v) => setFormData({ ...formData, booking_number: v })} 
-                        error={errors.booking_number} 
-                        placeholder="Leave blank to auto-generate" 
+                    <FormInput
+                        label="Booking Number"
+                        name="booking_number"
+                        value={formData.booking_number}
+                        onChange={(v) => setFormData({ ...formData, booking_number: v })}
+                        error={errors.booking_number}
+                        placeholder="Leave blank to auto-generate"
                     />
-                    <FormInput 
-                        label="Carrier" 
-                        name="carrier_id" 
-                        type="select" 
-                        value={formData.carrier_id} 
-                        onChange={(v) => setFormData({ ...formData, carrier_id: v })} 
-                        error={errors.carrier_id} 
-                        options={suppliers.map(s => ({ value: s.id, label: s.company_name }))} 
-                        required 
+                    <FormInput
+                        label="Carrier"
+                        name="carrier_id"
+                        type="select"
+                        value={formData.carrier_id}
+                        onChange={(v) => setFormData({ ...formData, carrier_id: v })}
+                        error={errors.carrier_id}
+                        options={supplierOptions}
+                        required
                         placeholder="Select carrier"
                     />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput 
-                        label="Carrier Reference" 
-                        name="carrier_reference" 
-                        value={formData.carrier_reference} 
-                        onChange={(v) => setFormData({ ...formData, carrier_reference: v })} 
-                        error={errors.carrier_reference} 
-                        placeholder="e.g., MAEU1234567" 
+                    <FormInput
+                        label="Carrier Reference"
+                        name="carrier_reference"
+                        value={formData.carrier_reference}
+                        onChange={(v) => setFormData({ ...formData, carrier_reference: v })}
+                        error={errors.carrier_reference}
+                        placeholder="e.g., MAEU1234567"
                     />
-                    <FormInput 
-                        label="Booking Date" 
-                        name="booking_date" 
-                        type="date" 
-                        value={formData.booking_date} 
-                        onChange={(v) => setFormData({ ...formData, booking_date: v })} 
-                        error={errors.booking_date} 
-                        required 
+                    <FormInput
+                        label="Booking Date"
+                        name="booking_date"
+                        type="date"
+                        value={formData.booking_date}
+                        onChange={(v) => setFormData({ ...formData, booking_date: v })}
+                        error={errors.booking_date}
+                        required
                     />
                 </div>
 
-       
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput 
-                        label="Origin Port / Airport" 
-                        name="origin_port" 
+                    <FormInput
+                        label="Origin Port / Airport"
+                        name="origin_port"
                         type="select"
-                        value={formData.origin_port} 
-                        onChange={(v) => setFormData({ ...formData, origin_port: v })} 
-                        error={errors.origin_port} 
+                        value={formData.origin_port}
+                        onChange={(v) => setFormData({ ...formData, origin_port: v })}
+                        error={errors.origin_port}
                         options={portOptions}
                         placeholder="Select origin port"
                     />
-                    <FormInput 
-                        label="Destination Port / Airport" 
-                        name="destination_port" 
+                    <FormInput
+                        label="Destination Port / Airport"
+                        name="destination_port"
                         type="select"
-                        value={formData.destination_port} 
-                        onChange={(v) => setFormData({ ...formData, destination_port: v })} 
-                        error={errors.destination_port} 
+                        value={formData.destination_port}
+                        onChange={(v) => setFormData({ ...formData, destination_port: v })}
+                        error={errors.destination_port}
                         options={portOptions}
                         placeholder="Select destination port"
                     />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput 
-                        label="Departure Date" 
-                        name="departure_date" 
-                        type="datetime-local" 
-                        value={formData.departure_date} 
-                        onChange={(v) => setFormData({ ...formData, departure_date: v })} 
-                        error={errors.departure_date} 
+                    <FormInput
+                        label="Departure Date"
+                        name="departure_date"
+                        type="datetime-local"
+                        value={formData.departure_date}
+                        onChange={(v) => setFormData({ ...formData, departure_date: v })}
+                        error={errors.departure_date}
                     />
-                    <FormInput 
-                        label="Arrival Date" 
-                        name="arrival_date" 
-                        type="datetime-local" 
-                        value={formData.arrival_date} 
-                        onChange={(v) => setFormData({ ...formData, arrival_date: v })} 
-                        error={errors.arrival_date} 
+                    <FormInput
+                        label="Arrival Date"
+                        name="arrival_date"
+                        type="datetime-local"
+                        value={formData.arrival_date}
+                        onChange={(v) => setFormData({ ...formData, arrival_date: v })}
+                        error={errors.arrival_date}
                     />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput 
-                        label="Booking Status" 
-                        name="booking_status" 
-                        type="select" 
-                        value={formData.booking_status} 
-                        onChange={(v) => setFormData({ ...formData, booking_status: v })} 
-                        error={errors.booking_status} 
-                        options={BOOKING_STATUS} 
-                        required 
+                    <FormInput
+                        label="Booking Status"
+                        name="booking_status"
+                        type="select"
+                        value={formData.booking_status}
+                        onChange={(v) => setFormData({ ...formData, booking_status: v })}
+                        error={errors.booking_status}
+                        options={BOOKING_STATUS}
+                        required
                     />
-                    <FormInput 
-                        label="Remarks" 
-                        name="remarks" 
-                        type="text" 
-                        value={formData.remarks} 
-                        onChange={(v) => setFormData({ ...formData, remarks: v })} 
-                        error={errors.remarks} 
+                    <FormInput
+                        label="Remarks"
+                        name="remarks"
+                        type="text"
+                        value={formData.remarks}
+                        onChange={(v) => setFormData({ ...formData, remarks: v })}
+                        error={errors.remarks}
                         placeholder="Any special instructions..."
                     />
                 </div>

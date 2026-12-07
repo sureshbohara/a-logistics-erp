@@ -89,13 +89,13 @@ export default function TripForm({
                                     </h2>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <FormInput label="Trip Number" name="trip_number" value={data.trip_number} onChange={v => setData('trip_number', v.toUpperCase())} error={errors.trip_number} placeholder="Auto-generated if blank" />
-                                        <FormInput label="Branch *" name="branch_id" type="select" value={data.branch_id} onChange={v => setData('branch_id', v)} error={errors.branch_id} options={branches} required placeholder="Select branch" />
-                                        <FormInput label="Job (Optional)" name="job_id" type="select" value={data.job_id} onChange={v => setData('job_id', v)} error={errors.job_id} options={[{ value: '', label: '— None —' }, ...jobs]} placeholder="Select job" />
-                                        <FormInput label="Shipment (Optional)" name="shipment_id" type="select" value={data.shipment_id} onChange={v => setData('shipment_id', v)} error={errors.shipment_id} options={[{ value: '', label: '— None —' }, ...shipments]} placeholder="Select shipment" />
-                                        <FormInput label="Vehicle *" name="vehicle_id" type="select" value={data.vehicle_id} onChange={v => setData('vehicle_id', v)} error={errors.vehicle_id} options={vehicles} required placeholder="Select vehicle" />
-                                        <FormInput label="Driver *" name="driver_id" type="select" value={data.driver_id} onChange={v => setData('driver_id', v)} error={errors.driver_id} options={drivers} required placeholder="Select driver" />
-                                        <FormInput label="Helper (Optional)" name="helper_id" type="select" value={data.helper_id} onChange={v => setData('helper_id', v)} error={errors.helper_id} options={[{ value: '', label: '— None —' }, ...helpers]} placeholder="Select helper" />
-                                        <FormInput label="Trip Type *" name="trip_type" type="select" value={data.trip_type} onChange={v => setData('trip_type', v)} error={errors.trip_type} options={TRIP_TYPES} required placeholder="Select trip type" />
+                                        <FormInput label="Branch" name="branch_id" type="select" value={data.branch_id} onChange={v => setData('branch_id', v)} error={errors.branch_id} options={branches} required placeholder="Select branch" />
+                                        <FormInput label="Job" name="job_id" type="select" value={data.job_id} onChange={v => setData('job_id', v)} error={errors.job_id} options={[{ value: '', label: '— None —' }, ...jobs]} placeholder="Select job" />
+                                        <FormInput label="Shipment" name="shipment_id" type="select" value={data.shipment_id} onChange={v => setData('shipment_id', v)} error={errors.shipment_id} options={[{ value: '', label: '— None —' }, ...shipments]} placeholder="Select shipment" />
+                                        <FormInput label="Vehicle" name="vehicle_id" type="select" value={data.vehicle_id} onChange={v => setData('vehicle_id', v)} error={errors.vehicle_id} options={vehicles} required placeholder="Select vehicle" />
+                                        <FormInput label="Driver" name="driver_id" type="select" value={data.driver_id} onChange={v => setData('driver_id', v)} error={errors.driver_id} options={drivers} required placeholder="Select driver" />
+                                        <FormInput label="Helper" name="helper_id" type="select" value={data.helper_id} onChange={v => setData('helper_id', v)} error={errors.helper_id} options={[{ value: '', label: '— None —' }, ...helpers]} placeholder="Select helper" />
+                                        <FormInput label="Trip Type" name="trip_type" type="select" value={data.trip_type} onChange={v => setData('trip_type', v)} error={errors.trip_type} options={TRIP_TYPES} required placeholder="Select trip type" />
                                     </div>
                                 </div>
 
@@ -106,7 +106,7 @@ export default function TripForm({
                                     </h2>
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <FormInput
-                                            label="Origin *"
+                                            label="Origin"
                                             name="origin"
                                             type="select"
                                             value={data.origin}
@@ -157,7 +157,7 @@ export default function TripForm({
                         <div className="lg:col-span-1">
                             <div className="card p-6 lg:sticky lg:top-24 space-y-4">
                                 <h2 className="text-lg font-semibold mb-4 text-gray-900 dark:text-white">Status & Remarks</h2>
-                                <FormInput label="Status *" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={TRIP_STATUS_OPTIONS} required placeholder="Select trip status" />
+                                <FormInput label="Status" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={TRIP_STATUS_OPTIONS} required placeholder="Select trip status" />
                                 <FormInput label="Remarks" name="remarks" type="textarea" rows={5} value={data.remarks} onChange={v => setData('remarks', v)} error={errors.remarks} placeholder="Enter additional remarks or notes..." />
                                 
                                 <div className="pt-4 border-t border-gray-200 dark:border-slate-700">

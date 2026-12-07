@@ -17,7 +17,7 @@ class JournalEntry extends Model
 
     protected $fillable = [
         'tenant_id', 'branch_id', 'accounting_period_id', 'entry_number',
-        'entry_date', 'reference_type', 'reference_id', 'description',
+        'entry_date', 'reference_type', 'reference_id','entry_type','description',
         'currency_id', 'exchange_rate', 'total_debit', 'total_credit',
         'status', 'posted_by', 'posted_at', 'created_by', 'updated_by',
     ];

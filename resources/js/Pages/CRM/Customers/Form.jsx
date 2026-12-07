@@ -36,8 +36,28 @@ export default function CustomerForm({ customer, dropdownData = {} }) {
         e.preventDefault();
         const method = isEdit ? put : post;
         const url = isEdit ? route('crm.customers.update', customer.id) : route('crm.customers.store');
-        method(url, { preserveScroll: true });
+        method(url, data, { preserveScroll: true });
     };
+
+    const countries = (dropdownData.countries ?? []).map((c) => ({
+        value: c.value ?? c.id,
+        label: c.label ?? c.country_name,
+    }));
+
+    const currencies = (dropdownData.currencies ?? []).map((c) => ({
+        value: c.value ?? c.id,
+        label: c.label ?? `${c.code} - ${c.name}`,
+    }));
+
+    const paymentTerms = (dropdownData.paymentTerms ?? []).map((p) => ({
+        value: p.value ?? p.id,
+        label: p.label ?? p.term_name,
+    }));
+
+    const salesPeople = (dropdownData.salesPeople ?? []).map((s) => ({
+        value: s.value ?? s.id,
+        label: s.label ?? `${s.first_name} ${s.last_name}`,
+    }));
 
     return (
         <AppLayout title={isEdit ? 'Edit Customer' : 'Create Customer'}>
@@ -49,7 +69,7 @@ export default function CustomerForm({ customer, dropdownData = {} }) {
                         subTitle={isEdit ? 'Edit Customer' : 'Create Customer'}
                         breadcrumbItems={[
                             { label: 'Dashboard', href: route('dashboard') },
-                            { label: 'CRM', href: route('crm.customers.index') },
+                            { label: 'Customers', href: route('crm.customers.index') },
                         ]}
                     />
                     <Link href={route('crm.customers.index')}>
@@ -61,31 +81,25 @@ export default function CustomerForm({ customer, dropdownData = {} }) {
 
                 <form onSubmit={submit}>
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                     
+                        {/* LEFT — Main info */}
                         <div className="lg:col-span-2 space-y-6">
-                       
                             <div className="card p-6">
                                 <h2 className="text-lg font-semibold mb-5 flex items-center gap-2">
                                     <Users className="w-5 h-5 text-emerald-600" /> Basic Information
                                 </h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <FormInput label="Customer Code" name="customer_code" value={data.customer_code} onChange={v => setData('customer_code', v.toUpperCase())} error={errors.customer_code} required placeholder="e.g., CUS-0001" />
+                                    <FormInput label="Customer Code" name="customer_code" value={data.customer_code} onChange={v => setData('customer_code', v.toUpperCase())} error={errors.customer_code} required placeholder="e.g., CUS-00001" />
                                     <FormInput label="Customer Type" name="customer_type" type="select" value={data.customer_type} onChange={v => setData('customer_type', v)} error={errors.customer_type} options={CUSTOMER_TYPES} required />
                                     <FormInput label="Company Name" name="company_name" value={data.company_name} onChange={v => setData('company_name', v)} error={errors.company_name} placeholder="e.g., ABC Pvt Ltd" />
                                     <FormInput label="Contact Person" name="contact_person" value={data.contact_person} onChange={v => setData('contact_person', v)} error={errors.contact_person} placeholder="e.g., Ram Sharma" />
                                     <FormInput label="Email" name="email" type="email" value={data.email} onChange={v => setData('email', v)} error={errors.email} placeholder="e.g., info@abc.com" />
-                                    <FormInput label="Phone" name="phone" value={data.phone} onChange={v => setData('phone', v)} error={errors.phone} required placeholder="e.g., 98XXXXXXXX" /> 
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                                   <FormInput label="Alternate Phone" name="alternate_phone" value={data.alternate_phone} onChange={v => setData('alternate_phone', v)} error={errors.alternate_phone} placeholder="Optional" />
+                                    <FormInput label="Phone" name="phone" value={data.phone} onChange={v => setData('phone', v)} error={errors.phone} required placeholder="e.g., 98XXXXXXXX" />
+                                    <FormInput label="Alternate Phone" name="alternate_phone" value={data.alternate_phone} onChange={v => setData('alternate_phone', v)} error={errors.alternate_phone} placeholder="Optional" />
                                     <FormInput label="PAN Number" name="pan_number" value={data.pan_number} onChange={v => setData('pan_number', v)} error={errors.pan_number} placeholder="PAN" />
                                     <FormInput label="VAT Number" name="vat_number" value={data.vat_number} onChange={v => setData('vat_number', v)} error={errors.vat_number} placeholder="VAT" />
                                 </div>
-
                             </div>
 
-                            {/* Address */}
                             <div className="card p-6">
                                 <h2 className="text-lg font-semibold mb-5">Address Details</h2>
                                 <div className="space-y-4">
@@ -95,17 +109,17 @@ export default function CustomerForm({ customer, dropdownData = {} }) {
                             </div>
                         </div>
 
-                        {/* RIGHT: Sidebar (1/3) */}
+                        {/* RIGHT — Settings */}
                         <div className="lg:col-span-1 space-y-6">
                             <div className="card p-6 lg:sticky lg:top-24">
                                 <h2 className="text-lg font-semibold mb-5">Settings</h2>
                                 <div className="space-y-4">
                                     <FormInput label="Status" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={CUSTOMER_STATUS_OPTIONS} required />
-                                    <FormInput label="Country" name="country_id" type="select" value={data.country_id} onChange={v => setData('country_id', v)} error={errors.country_id} options={dropdownData.countries?.map(c => ({ value: c.id, label: c.country_name })) || []} />
-                                    <FormInput label="Currency" name="currency_id" type="select" value={data.currency_id} onChange={v => setData('currency_id', v)} error={errors.currency_id} options={dropdownData.currencies?.map(c => ({ value: c.id, label: `${c.code} - ${c.name}` })) || []} />
-                                    <FormInput label="Payment Terms" name="payment_term_id" type="select" value={data.payment_term_id} onChange={v => setData('payment_term_id', v)} error={errors.payment_term_id} options={dropdownData.paymentTerms?.map(p => ({ value: p.id, label: p.term_name })) || []} />
+                                    <FormInput label="Country" name="country_id" type="select" value={data.country_id} onChange={v => setData('country_id', v)} error={errors.country_id} options={countries} />
+                                    <FormInput label="Currency" name="currency_id" type="select" value={data.currency_id} onChange={v => setData('currency_id', v)} error={errors.currency_id} options={currencies} />
+                                    <FormInput label="Payment Terms" name="payment_term_id" type="select" value={data.payment_term_id} onChange={v => setData('payment_term_id', v)} error={errors.payment_term_id} options={paymentTerms} />
                                     <FormInput label="Credit Limit" name="credit_limit" type="number" value={data.credit_limit} onChange={v => setData('credit_limit', v)} error={errors.credit_limit} />
-                                    <FormInput label="Assigned Sales Person" name="assigned_sales_person_id" type="select" value={data.assigned_sales_person_id} onChange={v => setData('assigned_sales_person_id', v)} error={errors.assigned_sales_person_id} options={dropdownData.salesPeople?.map(s => ({ value: s.id, label: `${s.first_name} ${s.last_name}` })) || []} />
+                                    <FormInput label="Assigned Sales Person" name="assigned_sales_person_id" type="select" value={data.assigned_sales_person_id} onChange={v => setData('assigned_sales_person_id', v)} error={errors.assigned_sales_person_id} options={salesPeople} />
                                     <FormInput label="Notes" name="notes" type="textarea" rows={3} value={data.notes} onChange={v => setData('notes', v)} error={errors.notes} placeholder="Internal notes..." />
                                 </div>
 

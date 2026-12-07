@@ -13,7 +13,7 @@ import OverviewTab from './Tabs/OverviewTab';
 import RoutesTab from './Tabs/RoutesTab';
 import BookingsTab from './Tabs/BookingsTab';
 import ContainersTab from './Tabs/ContainersTab';
-import PackagesTab from './Tabs/PackagesTab'; 
+import PackagesTab from './Tabs/PackagesTab';
 import TrackingsTab from './Tabs/TrackingsTab';
 import CostsTab from './Tabs/CostsTab';
 import DocumentsTab from './Tabs/DocumentsTab';
@@ -22,13 +22,13 @@ import SeaFreightTab from './Tabs/SeaFreightTab';
 import LandFreightTab from './Tabs/LandFreightTab';
 
 const STATUS_STYLES = {
-    draft: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
-    booked: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-    in_transit: 'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300',
-    arrived: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+    draft:        'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
+    booked:       'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    in_transit:   'bg-cyan-100 text-cyan-700 dark:bg-cyan-900/30 dark:text-cyan-300',
+    arrived:      'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
     customs_hold: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
-    delivered: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
-    cancelled: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+    delivered:    'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300',
+    cancelled:    'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
 };
 
 const MODE_ICONS = { air: Plane, sea: Ship, land: Truck, multimodal: Package };
@@ -50,13 +50,13 @@ const MODE_TABS = {
     land: { key: 'land', label: 'Land Freight', icon: Truck },
 };
 
-export default function ShipmentShow({ 
-    shipment, 
-    suppliers = [], 
-    currencies = [], 
-    locations = [], 
-    hsCodes = [], 
-    countries = [] 
+export default function ShipmentShow({
+    shipment,
+    suppliers = [],
+    currencies = [],
+    locations = [],
+    hsCodes = [],
+    countries = []
 }) {
     const [activeTab, setActiveTab] = useState('overview');
 
@@ -68,12 +68,16 @@ export default function ShipmentShow({
         <AppLayout title={`Shipment: ${shipment.shipment_number}`}>
             <Head title={`Shipment: ${shipment.shipment_number}`} />
             <div className="space-y-3">
-                
+
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <Breadcrumb title="Operations" subTitle={shipment.shipment_number} breadcrumbItems={[
-                        { label: 'Dashboard', href: route('dashboard') },
-                        { label: 'Shipments', href: route('shipment.index') },
-                    ]} />
+                    <Breadcrumb
+                        title="Operations"
+                        subTitle={shipment.shipment_number}
+                        breadcrumbItems={[
+                            { label: 'Dashboard', href: route('dashboard') },
+                            { label: 'Shipments', href: route('shipment.index') },
+                        ]}
+                    />
                     <div className="flex gap-2">
                         <Link href={route('shipment.index')}>
                             <Button variant="secondary" size="md">Back</Button>
@@ -93,30 +97,29 @@ export default function ShipmentShow({
                         </div>
                         <div className="flex-1">
                             <div className="flex items-center gap-3 flex-wrap">
-                                <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-mono">{shipment.shipment_number}</h1>
+                                <h1 className="text-2xl font-bold text-gray-900 dark:text-white font-mono">
+                                    {shipment.shipment_number}
+                                </h1>
                                 <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${STATUS_STYLES[shipment.status] || STATUS_STYLES.draft}`}>
                                     {shipment.status?.replace('_', ' ')}
                                 </span>
                             </div>
-  
+
                             <div className="flex flex-wrap gap-4 mt-3 text-sm text-gray-600 dark:text-gray-300">
-                      
                                 <span className="flex items-center gap-1">
-                                    <User className="w-4 h-4" /> 
+                                    <User className="w-4 h-4" />
                                     <span className="font-medium text-gray-900 dark:text-white">
                                         {shipment.customer?.company_name || shipment.customer?.contact_person || 'N/A'}
                                     </span>
                                 </span>
-                                
-                        
                                 <span className="flex items-center gap-1">
                                     <MapPin className="w-4 h-4" />
                                     <span className="font-medium text-gray-900 dark:text-white">
-                                        {shipment.route_display} 
+                                        {shipment.route_display}
                                     </span>
                                 </span>
                             </div>
-                         </div>
+                        </div>
                     </div>
                 </div>
 
@@ -131,7 +134,9 @@ export default function ShipmentShow({
                                         key={tab.key}
                                         onClick={() => setActiveTab(tab.key)}
                                         className={`flex items-center gap-2 px-5 py-3 text-sm font-medium border-b-2 whitespace-nowrap transition-colors ${
-                                            isActive ? 'border-blue-600 text-blue-600 dark:text-blue-400' : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+                                            isActive
+                                                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                                                : 'border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
                                         }`}
                                     >
                                         <Icon className="w-4 h-4" /> {tab.label}
@@ -143,16 +148,48 @@ export default function ShipmentShow({
 
                     <div className="p-6">
                         {activeTab === 'overview' && <OverviewTab shipment={shipment} />}
-                        {activeTab === 'routes' && <RoutesTab shipment={shipment} suppliers={suppliers} locations={locations} />}
-                        {activeTab === 'bookings' && <BookingsTab shipment={shipment} suppliers={suppliers} locations={locations} />}
+
+                        {activeTab === 'routes' && (
+                            <RoutesTab
+                                shipment={shipment}
+                                suppliers={suppliers}
+                                locations={locations}
+                            />
+                        )}
+
+                        {activeTab === 'bookings' && (
+                            <BookingsTab
+                                shipment={shipment}
+                                suppliers={suppliers}
+                                locations={locations}
+                            />
+                        )}
+
                         {activeTab === 'containers' && <ContainersTab shipment={shipment} />}
-                        {activeTab === 'packages' && <PackagesTab shipment={shipment} hsCodes={hsCodes} />}
-                        
-                   
-                        {activeTab === 'trackings' && <TrackingsTab shipment={shipment} locations={locations} countries={countries} />}
-                            
-                        {activeTab === 'costs' && <CostsTab shipment={shipment} suppliers={suppliers} currencies={currencies} />}
+
+                        {activeTab === 'packages' && (
+                            <PackagesTab shipment={shipment} hsCodes={hsCodes} />
+                        )}
+
+        
+                        {activeTab === 'trackings' && (
+                            <TrackingsTab
+                                shipment={shipment}
+                                locations={locations}
+                                countries={countries}
+                            />
+                        )}
+
+                        {activeTab === 'costs' && (
+                            <CostsTab
+                                shipment={shipment}
+                                suppliers={suppliers}
+                                currencies={currencies}
+                            />
+                        )}
+
                         {activeTab === 'documents' && <DocumentsTab shipment={shipment} />}
+
                         {activeTab === 'air' && <AirFreightTab shipment={shipment} />}
                         {activeTab === 'sea' && <SeaFreightTab shipment={shipment} />}
                         {activeTab === 'land' && <LandFreightTab shipment={shipment} />}

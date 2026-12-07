@@ -218,8 +218,8 @@ return new class extends Migration
             $table->foreignUuid('job_id')->nullable()->constrained('jobs')->nullOnDelete();
             $table->foreignUuid('shipment_id')->nullable()->constrained('shipments')->nullOnDelete();
             $table->text('cargo_description');
-            $table->integer('package_count')->nullable()->default(0)->change();
-            $table->decimal('total_weight', 15, 3)->nullable()->default(0)->change();
+            $table->integer('package_count')->nullable()->default(0);
+            $table->decimal('total_weight', 15, 3)->nullable()->default(0);
             $table->decimal('total_volume_cbm', 15, 3)->nullable();
             $table->string('origin');
             $table->string('destination')->nullable();

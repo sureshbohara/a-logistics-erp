@@ -1,12 +1,13 @@
 import {
   LayoutDashboard, Building2, Users, FileText, ArrowLeftRight, MapPin, Layers, UserCheck,
-  Handshake, UserPlus, PhoneCall, FileSpreadsheet, Briefcase, Ship, Truck, 
+  Handshake, UserPlus, PhoneCall, FileSpreadsheet, Briefcase, Ship, Truck,
   ShoppingCart, PackageCheck, DollarSign, Landmark, Receipt, CreditCard, Wallet,
   Settings, ShieldCheck, Bell, Calendar, Banknote, Map, Hash, Percent, Clock,
-  ClipboardCheck, History, FolderTree, BriefcaseMedical, UserCog, Shield, FileCheck, 
-  Package, FileMinus, Store, Target, Container, Car, ScrollText, FileInput, 
-  CalendarDays, Timer, Database, Globe, Warehouse,ShoppingBag,CheckCircle
-} from 'lucide-react'; 
+  ClipboardCheck, History, FolderTree, BriefcaseMedical, UserCog, Shield, FileCheck,
+  Package, FileMinus, Store, Target, Container, Car, ScrollText, FileInput,
+  CalendarDays, Timer, Database, Globe, Warehouse, ShoppingBag, CheckCircle,
+  Wallet2, HandCoins, TrendingUp, ReceiptText,Fingerprint,BarChart3,
+} from 'lucide-react';
 
 export const menuItems = [
   // 0. Dashboard
@@ -17,7 +18,7 @@ export const menuItems = [
     permission: 'view_dashboard',
   },
 
-  // 1. CRM (Customer Relationship Management)
+  // 1. CRM
   {
     name: 'CRM',
     icon: Handshake,
@@ -31,10 +32,10 @@ export const menuItems = [
     ],
   },
 
-  // 2. Operations (Logistics Core)
+  // 2. Operations
   {
     name: 'Operations',
-    icon: Container, 
+    icon: Container,
     permission: 'view_operations',
     children: [
       { name: 'All Jobs', href: 'jobs.index', icon: Briefcase, permission: 'view_jobs' },
@@ -42,7 +43,7 @@ export const menuItems = [
       { name: 'Customs Cases', href: 'customs.cases.index', icon: FileCheck, permission: 'view_customs' },
       { name: 'Trips', href: 'transport.trips.index', icon: Truck, permission: 'view_trips' },
       { name: 'Carrying Operations', href: 'transport.carrying.index', icon: Package, permission: 'view_carrying' },
-      { name: 'Vehicles', href: 'transport.vehicles.index', icon: Car, permission: 'view_vehicles' }, 
+      { name: 'Vehicles', href: 'transport.vehicles.index', icon: Car, permission: 'view_vehicles' },
       { name: 'Drivers', href: 'transport.drivers.index', icon: UserCog, permission: 'view_drivers' },
     ],
   },
@@ -55,20 +56,21 @@ export const menuItems = [
     children: [
       { name: 'Purchase Requests', href: 'procurement.purchase-requests.index', icon: FileText, permission: 'view_purchase_requests' },
       { name: 'Supplier Quotations', href: 'procurement.supplier-quotations.index', icon: FileSpreadsheet, permission: 'view_supplier_quotations' },
-      { name: 'Purchase Orders', href: 'procurement.purchase-orders.index', icon: ShoppingBag, permission: 'view_purchase_orders' }, 
+      { name: 'Purchase Orders', href: 'procurement.purchase-orders.index', icon: ShoppingBag, permission: 'view_purchase_orders' },
       { name: 'Goods Receipts', href: 'procurement.goods-receipts.index', icon: PackageCheck, permission: 'view_goods_receipts' },
+      { name: 'Procurement Expenses', href: 'procurement.expenses.index', icon: Wallet, permission: 'view_procurement_expenses' },
     ],
   },
 
   // 4. Inventory
   {
-     name: 'Inventory',
-     icon: Warehouse, 
-     permission: 'view_inventory',
-     children: [
-       { name: 'Stock Overview', href: 'inventory.index', icon: Package, permission: 'view_inventory' },
-       { name: 'Warehouses', href: '#', icon: Building2, permission: 'view_warehouses',comingSoon: true },
-     ],
+    name: 'Inventory',
+    icon: Warehouse,
+    permission: 'view_inventory',
+    children: [
+      { name: 'Stock Overview', href: 'inventory.index', icon: Package, permission: 'view_inventory' },
+      { name: 'Warehouses', href: '#', icon: Building2, permission: 'view_warehouses', comingSoon: true },
+    ],
   },
 
   // 5. Finance & Accounting
@@ -88,7 +90,7 @@ export const menuItems = [
     ],
   },
 
-  // 6. Organization & HRM
+  // 6. Organization & HR (UPDATED)
   {
     name: 'Organization & HR',
     icon: Building2,
@@ -97,9 +99,22 @@ export const menuItems = [
       { name: 'Branches', href: 'organization.branches.index', icon: MapPin, permission: 'view_branches' },
       { name: 'Departments', href: 'organization.departments.index', icon: Layers, permission: 'view_departments' },
       { name: 'Employees', href: 'organization.employees.index', icon: Users, permission: 'view_employees' },
+
+      // ── Attendance & Leave ─────────────────────────────
       { name: 'Attendance', href: 'hr.attendances.index', icon: Clock, permission: 'view_attendance' },
       { name: 'Leave Management', href: 'hr.leave-requests.index', icon: CalendarDays, permission: 'view_leaves' },
-      { name: 'Payroll & Salaries', href: 'hr.employee-salaries.index', icon: Banknote, permission: 'view_salaries' },
+      { name: 'Biometric Devices', href: 'biometric.index', icon: Fingerprint, permission: 'view_biometric' },
+
+      // ── Payroll & Salaries (NEW) ───────────────────────
+      { name: 'Salary Components', href: 'hr.salary-components.index', icon: Wallet2, permission: 'view_salary_components' },
+      { name: 'Employee Salaries', href: 'hr.employee-salaries.index', icon: Banknote, permission: 'view_salaries' },
+      { name: 'Payroll', href: 'hr.payrolls.index', icon: TrendingUp, permission: 'view_payroll' },
+      { name: 'Employee Loans', href: 'hr.employee-loans.index', icon: HandCoins, permission: 'view_employee_loans' },
+      { name: 'Reimbursements', href: 'hr.reimbursements.index', icon: ReceiptText, permission: 'view_reimbursements' },
+
+      // ── Employee Bank Details ─────────────────────────
+      { name: 'Bank Details', href: 'hr.employee-bank-details.index', icon: Landmark, permission: 'view_employee_bank_details' },
+      
     ],
   },
 
@@ -118,6 +133,25 @@ export const menuItems = [
     ],
   },
 
+
+  // 8. Reports
+  {
+    name: 'Reports',
+    icon: BarChart3,
+    permission: 'view_reports',
+    children: [
+      { name: 'Job Profitability', href: 'reports.job-profitability.index', icon: TrendingUp, permission: 'view_job_profitability' },
+      { name: 'Revenue vs Cost', href: 'reports.revenue-cost.index', icon: BarChart3, permission: 'view_revenue_cost' },
+      { name: 'Transport P&L', href: 'reports.transport-pl.index', icon: Truck, permission: 'view_transport_pl' },
+      { name: 'Inventory Valuation', href: 'reports.inventory-valuation.index', icon: Warehouse, permission: 'view_inventory_valuation' },
+      { name: 'Payroll Summary', href: 'reports.payroll-summary.index', icon: Wallet2, permission: 'view_payroll_summary' },
+      { name: 'AR Aging', href: 'reports.receivable-aging.index', icon: ReceiptText, permission: 'view_receivable_aging' },
+      { name: 'Attendance Summary', href: 'reports.attendance-summary.index', icon: Clock, permission: 'view_attendance_summary' },
+      { name: 'AP Aging', href: 'reports.payable-aging.index', icon: Receipt, permission: 'view_payable_aging' },
+      { name: 'Vehicle Utilization', href: 'reports.vehicle-utilization.index', icon: Truck, permission: 'view_vehicle_utilization' },
+    ],
+  },
+
   // 8. Approvals
   {
     name: 'Approvals',
@@ -126,7 +160,7 @@ export const menuItems = [
     children: [
       { name: 'Pending Requests', href: 'approval.pending', icon: Clock, permission: 'view_pending_approvals' },
       { name: 'Approval History', href: 'approval.history', icon: History, permission: 'view_approval_history' },
-      { name: 'Workflows Setup', href: 'approval.workflows.index', icon: FolderTree, permission: 'manage_workflows' }, 
+      { name: 'Workflows Setup', href: 'approval.workflows.index', icon: FolderTree, permission: 'manage_workflows' },
     ],
   },
 
@@ -137,9 +171,10 @@ export const menuItems = [
     permission: 'view_system',
     children: [
       { name: 'Tenants', href: 'tenants.index', icon: Building2, permission: 'manage_tenants' },
-      { name: 'Users & Roles', href: 'users.index', icon: UserCog, permission: 'manage_users' }, // Combined for cleaner menu
+      { name: 'Users & Roles', href: 'users.index', icon: UserCog, permission: 'manage_users' },
+      { name: 'Permission & Roles', href: 'roles.index', icon: UserCog, permission: 'manage_roles' },
       { name: 'Audit Trail', href: 'audit.logs.index', icon: ShieldCheck, permission: 'view_audit_logs' },
-      { name: 'Login History', href: 'login-history.index', icon: History, permission: 'view_login_history' }, 
+      { name: 'Login History', href: 'login-history.index', icon: History, permission: 'view_login_history' },
       { name: 'Notifications', href: 'notifications.alerts.index', icon: Bell, permission: 'view_notifications' },
       { name: 'System Settings', href: 'master.settings.index', icon: Settings, permission: 'manage_settings' },
     ],

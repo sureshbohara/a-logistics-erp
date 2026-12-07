@@ -71,7 +71,6 @@ export default function ExpensesIndex({ expenses, filters = {}, employees = [], 
                                         <td className="table-td text-right">
                                             <div className="flex justify-end gap-2">
                                                 {exp.status === 'submitted' && <button onClick={() => handleApprove(exp.id)} className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded border border-emerald-200" title="Approve"><CheckCircle className="w-3.5 h-3.5" /></button>}
-                                                <Link href={route('finance.expenses.show', exp.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded border border-blue-200"><Eye className="w-3.5 h-3.5" /></Link>
                                                 <Link href={route('finance.expenses.edit', exp.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded border border-blue-200"><Pencil className="w-3.5 h-3.5" /></Link>
                                                 <button onClick={() => handleDelete(exp.id, exp.expense_number)} className="p-1.5 text-red-600 hover:bg-red-50 rounded border border-red-200"><Trash2 className="w-3.5 h-3.5" /></button>
                                             </div>

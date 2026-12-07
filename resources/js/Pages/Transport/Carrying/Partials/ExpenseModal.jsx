@@ -105,7 +105,7 @@ export default function ExpenseModal({ isOpen, onClose, carryingOperation, curre
         <Modal isOpen={isOpen} onClose={onClose} title="Add Expense" size="lg">
             <form onSubmit={handleSubmit} className="space-y-4">
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormInput label="Expense Type *" name="expense_type" type="select" value={formData.expense_type} onChange={(v) => setFormData({ ...formData, expense_type: v })} error={errors.expense_type} options={EXPENSE_TYPES} required />
+                <FormInput label="Expense Type" name="expense_type" type="select" value={formData.expense_type} onChange={(v) => setFormData({ ...formData, expense_type: v })} error={errors.expense_type} options={EXPENSE_TYPES} required />
                 <FormInput label="Description" name="description" value={formData.description} onChange={(v) => setFormData({ ...formData, description: v })} error={errors.description} placeholder="e.g., Forklift rental for 4 hours" />
                </div>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -115,8 +115,8 @@ export default function ExpenseModal({ isOpen, onClose, carryingOperation, curre
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput label="Total Amount *" name="amount" type="number" step="0.01" value={formData.amount} onChange={(v) => setFormData({ ...formData, amount: v })} error={errors.amount} required />
-                    <FormInput label="Currency *" name="currency_id" type="select" value={formData.currency_id} onChange={(v) => setFormData({ ...formData, currency_id: v })} error={errors.currency_id} options={currencies.map(c => ({ value: c.id, label: `${c.code} - ${c.name}` }))} required />
+                    <FormInput label="Total Amount" name="amount" type="number" step="0.01" value={formData.amount} onChange={(v) => setFormData({ ...formData, amount: v })} error={errors.amount} required />
+                    <FormInput label="Currency" name="currency_id" type="select" value={formData.currency_id} onChange={(v) => setFormData({ ...formData, currency_id: v })} error={errors.currency_id} options={currencies.map(c => ({ value: c.id, label: `${c.code} - ${c.name}` }))} required />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

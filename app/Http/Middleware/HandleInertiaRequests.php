@@ -14,25 +14,24 @@ class HandleInertiaRequests extends Middleware
     {
         $user = $request->user();
 
-        // ─── Roles ─────────────────────────────
         $roles = $user ? $user->roles()->pluck('role_name')->toArray() : [];
 
-        // ─── Permissions (use permission_code for menu matching) ───
+     
         $permissions = [];
         if ($user) {
             $permissions = $user->roles()
+                ->where('is_active', true) 
                 ->with('permissions')
                 ->get()
-                ->pluck('permissions')
-                ->flatten()
-                ->unique('id')
-                ->pluck('permission_code') 
+                ->flatMap(function ($role) {
+                    return $role->permissions->pluck('permission_code');
+                })
+                ->unique()
                 ->filter()
                 ->values()
                 ->toArray();
         }
 
-        // ─── Unread alerts count (explicit user_id to avoid auth() timing) ───
         $unreadAlertsCount = 0;
         if ($user) {
             $unreadAlertsCount = Alert::query()

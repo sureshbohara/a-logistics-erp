@@ -26,6 +26,22 @@ class CustomsCaseService extends BaseService
         return parent::create($data);
     }
 
+    public function canBeReleased(CustomsCase $case): bool
+    {
+
+        if ($case->status === 'released') {
+            return true;
+        }
+
+        if (in_array($case->status, ['duty_paid', 'cleared'])) {
+            return true;
+        }
+
+        return $case->payments()
+            ->where('payment_status', 'paid')
+            ->exists();
+    }
+
     public function getDropdownData(): array
     {
         return [

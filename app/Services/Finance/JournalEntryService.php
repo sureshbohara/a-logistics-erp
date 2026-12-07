@@ -108,13 +108,27 @@ class JournalEntryService extends BaseService
             throw ValidationException::withMessages(['status' => 'Only draft entries can be posted.']);
         }
         
-        $entry->update([
-            'status' => 'posted', 
-            'posted_by' => Auth::id(), 
-            'posted_at' => now()
-        ]);
-        
-        return $entry->refresh();
+        return DB::transaction(function () use ($entry) {
+            $entry->update([
+                'status' => 'posted', 
+                'posted_by' => Auth::id(), 
+                'posted_at' => now()
+            ]);
+            foreach ($entry->lines as $line) {
+                $account = \App\Models\Finance\ChartOfAccount::find($line->account_id);
+                if (!$account) continue;
+
+                $netChange = $line->base_debit - $line->base_credit;
+            
+                if (in_array($account->account_type, ['asset', 'expense'])) {
+                    $account->increment('current_balance', $netChange);
+                } else {
+                    $account->increment('current_balance', -$netChange);
+                }
+            }
+            
+            return $entry->refresh();
+        });
     }
 
 

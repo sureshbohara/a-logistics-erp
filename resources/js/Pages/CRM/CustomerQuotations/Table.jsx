@@ -1,5 +1,4 @@
-
-import { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from '@inertiajs/react';
 import {
     Pencil,
@@ -9,18 +8,19 @@ import {
     User,
     Calendar,
     ArrowRight,
-    ChevronDown
+    ChevronDown,
+    Briefcase,
 } from 'lucide-react';
 
 import { QUOTATION_STATUS_OPTIONS } from '@/constants/options';
 import { formatDate } from '@/Utils/date';
 
 const STATUS_STYLES = {
-    draft: 'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
-    sent: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
-    accepted: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
-    rejected: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
-    expired: 'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
+    draft:     'bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300',
+    sent:      'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
+    accepted:  'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
+    rejected:  'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
+    expired:   'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
     converted: 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300',
 };
 
@@ -33,6 +33,18 @@ const SHIPMENT_MODE_LABELS = {
 
 export default function QuotationsTable({ quotations, onDelete, onStatus }) {
     const [statusDropdown, setStatusDropdown] = useState(null);
+    const dropdownRef = useRef(null);
+
+    // Close dropdown on outside click
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+                setStatusDropdown(null);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
 
     return (
         <div className="card overflow-hidden">
@@ -44,7 +56,7 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                             <th className="table-th">Customer</th>
                             <th className="table-th">Service</th>
                             <th className="table-th">Route</th>
-                            <th className="table-th">Amount</th>
+                            <th className="table-th text-right">Amount</th>
                             <th className="table-th">Valid Until</th>
                             <th className="table-th">Status</th>
                             <th className="table-th text-right">Actions</th>
@@ -61,13 +73,15 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                                     {/* Quotation Number */}
                                     <td className="table-td">
                                         <div className="flex items-center gap-2">
-                                            <FileSpreadsheet className="w-4 h-4 text-blue-600 flex-shrink-0" />
-
+                                            <div className="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/30 flex-shrink-0">
+                                                <FileSpreadsheet className="w-3.5 h-3.5 text-blue-600" />
+                                            </div>
                                             <div>
                                                 <p className="font-medium text-sm text-gray-900 dark:text-white font-mono">
                                                     {q.quotation_number}
                                                 </p>
-                                                <p className="text-xs text-gray-500">
+                                                <p className="text-xs text-gray-500 flex items-center gap-1">
+                                                    <Calendar className="w-3 h-3" />
                                                     {formatDate(q.quotation_date)}
                                                 </p>
                                             </div>
@@ -78,8 +92,9 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                                     <td className="table-td">
                                         {q.customer ? (
                                             <div className="flex items-center gap-2">
-                                                <User className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-
+                                                <div className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 flex-shrink-0">
+                                                    <User className="w-3.5 h-3.5 text-emerald-600" />
+                                                </div>
                                                 <div>
                                                     <p className="text-sm font-medium text-gray-900 dark:text-white">
                                                         {q.customer.company_name || q.customer.contact_person}
@@ -99,7 +114,6 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                                         <p className="text-sm text-gray-700 dark:text-gray-300 capitalize">
                                             {q.service_type?.replace(/_/g, ' ')}
                                         </p>
-
                                         {q.shipment_mode && (
                                             <p className="text-xs text-gray-500">
                                                 {SHIPMENT_MODE_LABELS[q.shipment_mode] || q.shipment_mode}
@@ -110,16 +124,18 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                                     {/* Route */}
                                     <td className="table-td">
                                         <div className="text-xs text-gray-600 dark:text-gray-300 flex items-center">
-                                            {q.origin_location?.location_code || '—'}
-
-                                            <ArrowRight className="w-3 h-3 mx-1 flex-shrink-0" />
-
-                                            {q.destination_location?.location_code || '—'}
+                                            <span className="font-mono">
+                                                {q.origin_location?.location_code || '—'}
+                                            </span>
+                                            <ArrowRight className="w-3 h-3 mx-1 flex-shrink-0 text-gray-400" />
+                                            <span className="font-mono">
+                                                {q.destination_location?.location_code || '—'}
+                                            </span>
                                         </div>
                                     </td>
 
                                     {/* Amount */}
-                                    <td className="table-td">
+                                    <td className="table-td text-right">
                                         <p className="text-sm font-semibold text-gray-900 dark:text-white">
                                             {q.currency?.code || 'USD'}{' '}
                                             {Number(q.total_amount || 0).toLocaleString('en-US', {
@@ -129,36 +145,32 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                                         </p>
                                     </td>
 
-                                    {/* Valid Until - Formatted Date */}
-                                    <td className="table-td text-xs text-gray-600 dark:text-gray-300">
+                                    {/* Valid Until */}
+                                    <td className="table-td">
                                         {q.valid_until ? (
-                                            <span className="flex items-center gap-1">
+                                            <span className="text-xs text-gray-600 dark:text-gray-300 flex items-center gap-1">
                                                 <Calendar className="w-3 h-3 flex-shrink-0" />
                                                 {formatDate(q.valid_until)}
                                             </span>
                                         ) : (
-                                            '—'
+                                            <span className="text-xs text-gray-400">—</span>
                                         )}
                                     </td>
 
                                     {/* Status */}
-                                    <td className="table-td relative">
+                                    <td className="table-td relative" ref={statusDropdown === q.id ? dropdownRef : null}>
                                         <button
                                             onClick={() =>
-                                                setStatusDropdown(
-                                                    statusDropdown === q.id ? null : q.id
-                                                )
+                                                setStatusDropdown(statusDropdown === q.id ? null : q.id)
                                             }
-                                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
-                                                STATUS_STYLES[q.status] || STATUS_STYLES.draft
-                                            }`}
+                                            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium capitalize transition-colors ${STATUS_STYLES[q.status] || STATUS_STYLES.draft}`}
                                         >
                                             {q.status?.replace(/_/g, ' ')}
                                             <ChevronDown className="w-3 h-3" />
                                         </button>
 
                                         {statusDropdown === q.id && (
-                                            <div className="absolute top-full right-0 mt-1 w-40 bg-white dark:bg-slate-800 rounded-lg shadow-xl border border-gray-200 dark:border-slate-700 py-1 z-50">
+                                            <div className="absolute top-full left-0 mt-1 w-44 bg-white dark:bg-slate-800 rounded-lg shadow-xl border border-gray-200 dark:border-slate-700 py-1 z-50">
                                                 {QUOTATION_STATUS_OPTIONS.map((s) => (
                                                     <button
                                                         key={s.value}
@@ -181,7 +193,8 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
 
                                     {/* Actions */}
                                     <td className="table-td text-right">
-                                        <div className="flex items-center justify-end gap-2">
+                                        <div className="flex items-center justify-end gap-1.5">
+                                            {/* View */}
                                             <Link
                                                 href={route('crm.customer-quotations.show', q.id)}
                                                 className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded border border-emerald-200 dark:border-emerald-800 transition-colors"
@@ -190,7 +203,19 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                                                 <Eye className="w-3.5 h-3.5" />
                                             </Link>
 
-                                            {q.status !== 'converted' && (
+                                            {/* View Job (if converted) */}
+                                            {q.converted_job_id && (
+                                                <Link
+                                                    href={route('jobs.show', q.converted_job_id)}
+                                                    className="p-1.5 text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded border border-purple-200 dark:border-purple-800 transition-colors"
+                                                    title="View Job"
+                                                >
+                                                    <Briefcase className="w-3.5 h-3.5" />
+                                                </Link>
+                                            )}
+
+                                            {/* Edit / Delete — not when converted */}
+                                            {q.status !== 'converted' && !q.converted_job_id && (
                                                 <>
                                                     <Link
                                                         href={route('crm.customer-quotations.edit', q.id)}
@@ -201,9 +226,7 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                                                     </Link>
 
                                                     <button
-                                                        onClick={() =>
-                                                            onDelete(q.id, q.quotation_number)
-                                                        }
+                                                        onClick={() => onDelete(q.id, q.quotation_number)}
                                                         className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-200 dark:border-red-800 transition-colors"
                                                         title="Delete"
                                                     >
@@ -222,11 +245,7 @@ export default function QuotationsTable({ quotations, onDelete, onStatus }) {
                                     className="px-4 py-12 text-center text-gray-500 dark:text-gray-400"
                                 >
                                     <FileSpreadsheet className="w-12 h-12 mx-auto mb-2 opacity-20" />
-
-                                    <p className="text-sm font-medium">
-                                        No quotations found
-                                    </p>
-
+                                    <p className="text-sm font-medium">No quotations found</p>
                                     <p className="text-xs mt-1">
                                         Create your first quotation to get started.
                                     </p>

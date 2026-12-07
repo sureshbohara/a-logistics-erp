@@ -9,6 +9,7 @@ import { LEAD_STATUS_OPTIONS, LEAD_SOURCES } from '@/constants/options';
 
 export default function LeadForm({ lead, branches = [], currencies = [], employees = [] }) {
     const isEdit = !!lead;
+
     const { data, setData, post, put, processing, errors } = useForm({
         branch_id: lead?.branch_id ?? '',
         name: lead?.name ?? '',
@@ -27,20 +28,34 @@ export default function LeadForm({ lead, branches = [], currencies = [], employe
         e.preventDefault();
         const method = isEdit ? put : post;
         const url = isEdit ? route('crm.leads.update', lead.id) : route('crm.leads.store');
-         method(url, data, { preserveScroll: true });
+        method(url, data, { preserveScroll: true });
     };
+
+  
+    const branchOptions = (branches ?? []).map((b) => ({
+        value: b.value ?? b.id,
+        label: b.label ?? b.branch_name,
+    }));
+
+    const currencyOptions = (currencies ?? []).map((c) => ({
+        value: c.value ?? c.id,
+        label: c.label ?? `${c.code} - ${c.name}`,
+    }));
+
+    const employeeOptions = (employees ?? []).map((e) => ({
+        value: e.value ?? e.id,
+        label: e.label ?? `${e.first_name} ${e.last_name}`,
+    }));
 
     return (
         <AppLayout title={isEdit ? 'Edit Lead' : 'Create Lead'}>
             <Head title={isEdit ? 'Edit Lead' : 'Create Lead'} />
             <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-
-                    <Breadcrumb title="Dashboard" subTitle={isEdit ? 'Edit Lead' : 'Create Lead'} breadcrumbItems={[
+                    <Breadcrumb title="CRM" subTitle={isEdit ? 'Edit Lead' : 'Create Lead'} breadcrumbItems={[
                         { label: 'Dashboard', href: route('dashboard') },
-                        { label: 'CRM', href: route('crm.leads.index') },
+                        { label: 'Leads', href: route('crm.leads.index') },
                     ]} />
-
                     <Link href={route('crm.leads.index')}>
                         <Button variant="secondary" size="md">
                             <ArrowLeft className="w-4 h-4 mr-1.5" /> Back
@@ -61,9 +76,7 @@ export default function LeadForm({ lead, branches = [], currencies = [], employe
                                     <FormInput label="Email" name="email" type="email" value={data.email} onChange={v => setData('email', v)} error={errors.email} placeholder="ram@abc.com" />
                                     <FormInput label="Phone" name="phone" value={data.phone} onChange={v => setData('phone', v)} error={errors.phone} required placeholder="98XXXXXXXX" />
                                     <FormInput label="Source" name="source" type="select" value={data.source} onChange={v => setData('source', v)} error={errors.source} options={LEAD_SOURCES} />
-                                   
                                     <FormInput label="Estimated Value" name="estimated_value" type="number" value={data.estimated_value} onChange={v => setData('estimated_value', v)} error={errors.estimated_value} />
-                                   
                                 </div>
                                 <div className="mt-4">
                                     <FormInput label="Notes" name="notes" type="textarea" rows={3} value={data.notes} onChange={v => setData('notes', v)} error={errors.notes} placeholder="Additional details..." />
@@ -75,14 +88,18 @@ export default function LeadForm({ lead, branches = [], currencies = [], employe
                             <div className="card p-6 lg:sticky lg:top-24">
                                 <h2 className="text-lg font-semibold mb-5">Assignment</h2>
                                 <div className="space-y-4">
-                                     <FormInput label="Status" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={LEAD_STATUS_OPTIONS} required />
-                                    <FormInput label="Currency" name="currency_id" type="select" value={data.currency_id} onChange={v => setData('currency_id', v)} error={errors.currency_id} options={currencies.map(c => ({ value: c.id, label: `${c.code} - ${c.name}` }))} />
-                                    <FormInput label="Branch" name="branch_id" type="select" value={data.branch_id} onChange={v => setData('branch_id', v)} error={errors.branch_id} options={branches.map(b => ({ value: b.id, label: b.branch_name }))} />
-                                    <FormInput label="Assigned To" name="assigned_to" type="select" value={data.assigned_to} onChange={v => setData('assigned_to', v)} error={errors.assigned_to} options={employees.map(e => ({ value: e.id, label: `${e.first_name} ${e.last_name}` }))} />
+                                    <FormInput label="Status" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={LEAD_STATUS_OPTIONS} required />
+                                    <FormInput label="Currency" name="currency_id" type="select" value={data.currency_id} onChange={v => setData('currency_id', v)} error={errors.currency_id} options={currencyOptions} />
+                                    <FormInput label="Branch" name="branch_id" type="select" value={data.branch_id} onChange={v => setData('branch_id', v)} error={errors.branch_id} options={branchOptions} />
+                                    <FormInput label="Assigned To" name="assigned_to" type="select" value={data.assigned_to} onChange={v => setData('assigned_to', v)} error={errors.assigned_to} options={employeeOptions} />
                                 </div>
                                 <div className="mt-6 pt-6 border-t border-gray-200 dark:border-slate-700">
                                     <Button type="submit" isLoading={processing} className="w-full">
-                                        {processing ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...</> : <><Save className="w-4 h-4 mr-2" /> {isEdit ? 'Update Lead' : 'Create Lead'}</>}
+                                        {processing ? (
+                                            <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Saving...</>
+                                        ) : (
+                                            <><Save className="w-4 h-4 mr-2" /> {isEdit ? 'Update Lead' : 'Create Lead'}</>
+                                        )}
                                     </Button>
                                 </div>
                             </div>

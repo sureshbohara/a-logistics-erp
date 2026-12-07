@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Plus, Trash2, Wallet, Download } from 'lucide-react'; 
+import { Plus, Trash2, Wallet, Download, Pencil } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import PaymentModal from '../Partials/PaymentModal';
 import { formatDisplayDate, formatNumber } from '@/Utils/date';
@@ -14,6 +14,8 @@ const STATUS_STYLES = {
 
 export default function PaymentsTab({ customsCase, currencies = [] }) {
     const [modalOpen, setModalOpen] = useState(false);
+    const [editingPayment, setEditingPayment] = useState(null);
+
     const payments = customsCase.payments ?? [];
     const total = payments.reduce((sum, p) => sum + Number(p.base_amount || 0), 0);
 
@@ -23,14 +25,27 @@ export default function PaymentsTab({ customsCase, currencies = [] }) {
         }
     };
 
+
+    const handleEdit = (payment) => {
+        setEditingPayment(payment);
+        setModalOpen(true);
+    };
+
+    const handleCloseModal = () => {
+        setModalOpen(false);
+        setEditingPayment(null);
+    };
+
     return (
         <div className="space-y-4">
             <div className="flex justify-between items-center">
                 <div>
                     <h3 className="text-lg font-semibold">Payments ({payments.length})</h3>
-                    <p className="text-sm text-gray-500">Total: <span className="font-bold text-emerald-600">{formatNumber(total, 2)}</span></p>
+                    <p className="text-sm text-gray-500">
+                        Total: <span className="font-bold text-emerald-600">{formatNumber(total, 2)}</span>
+                    </p>
                 </div>
-                <Button size="sm" onClick={() => setModalOpen(true)}>
+                <Button size="sm" onClick={() => { setEditingPayment(null); setModalOpen(true); }}>
                     <Plus className="w-4 h-4 mr-1.5" /> Add Payment
                 </Button>
             </div>
@@ -51,21 +66,21 @@ export default function PaymentsTab({ customsCase, currencies = [] }) {
                         <tbody className="divide-y divide-gray-200 dark:divide-slate-700">
                             {payments.map((p) => (
                                 <tr key={p.id} className="hover:bg-gray-50 dark:hover:bg-slate-700/20 transition-colors">
-                                    <td className="table-td font-medium text-sm capitalize">{p.payment_type?.replace(/_/g, ' ')}</td>
+                                    <td className="table-td font-medium text-sm capitalize">
+                                        {p.payment_type?.replace(/_/g, ' ')}
+                                    </td>
                                     <td className="table-td text-sm font-mono">{p.payment_reference || '—'}</td>
                                     <td className="table-td text-sm">{formatDisplayDate(p.payment_date)}</td>
-                                    <td className="table-td text-right font-medium">{p.currency?.code} {formatNumber(p.amount, 2)}</td>
+                                    <td className="table-td text-right font-medium">
+                                        {p.currency?.code} {formatNumber(p.amount, 2)}
+                                    </td>
                                     <td className="table-td">
                                         <span className={`text-xs px-2 py-0.5 rounded capitalize font-medium ${STATUS_STYLES[p.payment_status]}`}>
                                             {p.payment_status}
                                         </span>
                                     </td>
-                                    
-                          
                                     <td className="table-td text-right">
                                         <div className="flex items-center justify-end gap-1">
-                                            
-                            
                                             {p.receipt_file_key && (
                                                 <a
                                                     href={`/storage/${p.receipt_file_key}`}
@@ -78,15 +93,22 @@ export default function PaymentsTab({ customsCase, currencies = [] }) {
                                                 </a>
                                             )}
 
-                                      
-                                            <button 
-                                                onClick={() => handleDelete(p.id)} 
+                                            {/* Edit button */}
+                                            <button
+                                                onClick={() => handleEdit(p)}
+                                                className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800 transition-colors"
+                                                title="Edit Payment"
+                                            >
+                                                <Pencil className="w-3.5 h-3.5" />
+                                            </button>
+
+                                            <button
+                                                onClick={() => handleDelete(p.id)}
                                                 className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-200 dark:border-red-800 transition-colors"
                                                 title="Delete Payment"
                                             >
                                                 <Trash2 className="w-3.5 h-3.5" />
                                             </button>
-                                            
                                         </div>
                                     </td>
                                 </tr>
@@ -102,11 +124,12 @@ export default function PaymentsTab({ customsCase, currencies = [] }) {
                 </div>
             )}
 
-            <PaymentModal 
-                isOpen={modalOpen} 
-                onClose={() => setModalOpen(false)} 
-                customsCase={customsCase} 
-                currencies={currencies} 
+            <PaymentModal
+                isOpen={modalOpen}
+                onClose={handleCloseModal}
+                customsCase={customsCase}
+                currencies={currencies}
+                payment={editingPayment}
             />
         </div>
     );

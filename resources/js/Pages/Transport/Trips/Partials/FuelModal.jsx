@@ -129,7 +129,7 @@ export default function FuelModal({ isOpen, onClose, trip, currencies = [] }) {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Receipt File (Optional)</label>
+                    <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">Receipt File</label>
                     <div className="border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-lg p-3 text-center hover:border-blue-400 transition-colors bg-gray-50 dark:bg-slate-800/50">
                         {formData.receipt_file ? (
                             <div className="flex items-center justify-between">

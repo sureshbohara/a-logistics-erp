@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Plus, Trash2, Users } from 'lucide-react';
+import { Plus, Trash2, Users, Pencil } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import AssignmentModal from '../Partials/AssignmentModal';
 import { formatNumber } from '@/Utils/date';
@@ -14,6 +14,8 @@ const ASSIGNMENT_STATUS_COLORS = {
 
 export default function AssignmentsTab({ carryingOperation, employees = [] }) {
     const [modalOpen, setModalOpen] = useState(false);
+    const [editingAssignment, setEditingAssignment] = useState(null);  
+
     const assignments = carryingOperation.assignments ?? [];
     const totalCost = assignments.reduce((sum, a) => sum + Number(a.total_amount || 0), 0);
 
@@ -23,14 +25,28 @@ export default function AssignmentsTab({ carryingOperation, employees = [] }) {
         }
     };
 
+
+    const handleEdit = (assignment) => {
+        setEditingAssignment(assignment);
+        setModalOpen(true);
+    };
+
+
+    const handleCloseModal = () => {
+        setModalOpen(false);
+        setEditingAssignment(null);
+    };
+
     return (
         <div className="space-y-4">
             <div className="flex justify-between items-center">
                 <div>
                     <h3 className="text-lg font-semibold">Assignments ({assignments.length})</h3>
-                    <p className="text-sm text-gray-500">Total Labor Cost: <span className="font-bold text-purple-600">{formatNumber(totalCost, 2)}</span></p>
+                    <p className="text-sm text-gray-500">
+                        Total Labor Cost: <span className="font-bold text-purple-600">{formatNumber(totalCost, 2)}</span>
+                    </p>
                 </div>
-                <Button size="sm" onClick={() => setModalOpen(true)}>
+                <Button size="sm" onClick={() => { setEditingAssignment(null); setModalOpen(true); }}>
                     <Plus className="w-4 h-4 mr-1.5" /> Add Assignment
                 </Button>
             </div>
@@ -52,20 +68,42 @@ export default function AssignmentsTab({ carryingOperation, employees = [] }) {
                         <tbody className="divide-y divide-gray-200 dark:divide-slate-700">
                             {assignments.map((a) => (
                                 <tr key={a.id}>
-                                    <td className="table-td text-sm font-medium">{a.employee?.first_name} {a.employee?.last_name}</td>
+                                    <td className="table-td text-sm font-medium">
+                                        {a.employee?.first_name} {a.employee?.last_name}
+                                    </td>
                                     <td className="table-td text-sm capitalize">{a.assignment_role}</td>
-                                    <td className="table-td text-right text-sm">{a.hours_worked ? formatNumber(a.hours_worked, 2) : '—'}</td>
-                                    <td className="table-td text-right text-sm">{a.rate_per_hour ? formatNumber(a.rate_per_hour, 2) : '—'}</td>
-                                    <td className="table-td text-right font-medium">{formatNumber(a.total_amount, 2)}</td>
+                                    <td className="table-td text-right text-sm">
+                                        {a.hours_worked ? formatNumber(a.hours_worked, 2) : '—'}
+                                    </td>
+                                    <td className="table-td text-right text-sm">
+                                        {a.rate_per_hour ? formatNumber(a.rate_per_hour, 2) : '—'}
+                                    </td>
+                                    <td className="table-td text-right font-medium">
+                                        {formatNumber(a.total_amount, 2)}
+                                    </td>
                                     <td className="table-td">
                                         <span className={`text-xs px-2 py-0.5 rounded font-medium capitalize ${ASSIGNMENT_STATUS_COLORS[a.status]}`}>
                                             {a.status?.replace('_', ' ')}
                                         </span>
                                     </td>
                                     <td className="table-td text-right">
-                                        <button onClick={() => handleDelete(a.id)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-200 dark:border-red-800">
-                                            <Trash2 className="w-3.5 h-3.5" />
-                                        </button>
+                                        <div className="flex items-center justify-end gap-1">
+                                            {/* ADD — edit button */}
+                                            <button
+                                                onClick={() => handleEdit(a)}
+                                                className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800"
+                                                title="Edit assignment"
+                                            >
+                                                <Pencil className="w-3.5 h-3.5" />
+                                            </button>
+                                            <button
+                                                onClick={() => handleDelete(a.id)}
+                                                className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-200 dark:border-red-800"
+                                                title="Delete assignment"
+                                            >
+                                                <Trash2 className="w-3.5 h-3.5" />
+                                            </button>
+                                        </div>
                                     </td>
                                 </tr>
                             ))}
@@ -79,7 +117,14 @@ export default function AssignmentsTab({ carryingOperation, employees = [] }) {
                 </div>
             )}
 
-            <AssignmentModal isOpen={modalOpen} onClose={() => setModalOpen(false)} carryingOperation={carryingOperation} employees={employees} />
+
+            <AssignmentModal
+                isOpen={modalOpen}
+                onClose={handleCloseModal}
+                carryingOperation={carryingOperation}
+                employees={employees}
+                assignment={editingAssignment}
+            />
         </div>
     );
 }

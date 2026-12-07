@@ -2,9 +2,9 @@
 
 namespace App\Services\HR;
 
-use App\Models\HR\{LeaveBalance, LeaveType};
-use App\Models\Organization\Employee;
+use App\Models\HR\LeaveBalance;
 use App\Services\BaseService;
+use Illuminate\Support\Facades\DB;
 
 class LeaveBalanceService extends BaseService
 {
@@ -17,40 +17,35 @@ class LeaveBalanceService extends BaseService
         return LeaveBalance::class;
     }
 
-    public function createWithAvailable(array $data): LeaveBalance
+    public function create(array $data): LeaveBalance
     {
-        $data = $this->hydrateAvailable($data);
-        return parent::create($data);
+        return DB::transaction(function () use ($data) {
+            $data['available'] = $this->calculateAvailable($data);
+            $data['tenant_id'] = auth()->user()->tenant_id;
+            $data['created_by'] = auth()->id();
+            
+            return LeaveBalance::create($data);
+        });
     }
 
-    public function updateWithAvailable(LeaveBalance $balance, array $data): LeaveBalance
+    public function update($model, array $data): LeaveBalance
     {
-        $data = $this->hydrateAvailable($data);
-        return parent::update($balance, $data);
+        return DB::transaction(function () use ($model, $data) {
+            $data['available'] = $this->calculateAvailable($data);
+            $data['updated_by'] = auth()->id();
+            
+            $model->update($data);
+            return $model->fresh();
+        });
     }
 
-    protected function hydrateAvailable(array $data): array
+    protected function calculateAvailable(array $data): float
     {
-        $allocated       = (float) ($data['allocated'] ?? 0);
-        $carriedForward  = (float) ($data['carried_forward'] ?? 0);
-        $used            = (float) ($data['used'] ?? 0);
-        $pending         = (float) ($data['pending'] ?? 0);
+        $allocated = (float)($data['allocated'] ?? 0);
+        $carried = (float)($data['carried_forward'] ?? 0);
+        $used = (float)($data['used'] ?? 0);
+        $pending = (float)($data['pending'] ?? 0);
 
-        $data['available'] = max(0, $allocated + $carriedForward - $used - $pending);
-        return $data;
-    }
-
-    public function getDropdownData(): array
-    {
-        return [
-            'employees' => Employee::active()
-                ->select('id', 'first_name', 'last_name', 'employee_code')
-                ->orderBy('first_name')
-                ->get(),
-            'leaveTypes' => LeaveType::active()
-                ->select('id', 'leave_code', 'leave_name')
-                ->orderBy('leave_name')
-                ->get(),
-        ];
+        return max(0, round(($allocated + $carried) - ($used + $pending), 2));
     }
 }

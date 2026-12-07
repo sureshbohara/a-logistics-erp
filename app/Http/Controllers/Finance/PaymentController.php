@@ -65,21 +65,7 @@ class PaymentController extends Controller
             ->with('success', 'Payment created successfully.');
     }
 
-    public function show(Payment $payment)
-    {
-        $payment->load([
-            'customer',
-            'supplier',
-            'branch',
-            'currency',
-            'journalEntry',
-            'allocations.document',
-        ]);
 
-        return Inertia::render('Finance/Payments/Show', [
-            'payment' => $payment,
-        ]);
-    }
 
   
     public function edit(Payment $payment)

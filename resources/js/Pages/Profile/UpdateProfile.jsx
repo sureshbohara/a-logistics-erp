@@ -82,12 +82,12 @@ export default function UpdateProfile({ user }) {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="labelClass">Mobile Number</label>
-                                        <input type="text" name="phone" value={data.phone} onChange={e => setData('phone', e.target.value)} className="inputClass" placeholder="Enter mobile number" />
+                                        <input type="text" name="phone" value={data.phone} onChange={e => setData('phone', e.target.value)} className="inputClass" placeholder="Enter mobile number" required/>
                                         {errors.phone && <p className="errorClass">{errors.phone}</p>}
                                     </div>
                                     <div>
                                         <label className="labelClass">Gender</label>
-                                        <select name="gender" value={data.gender} onChange={e => setData('gender', e.target.value)} className="inputClass">
+                                        <select name="gender" value={data.gender} onChange={e => setData('gender', e.target.value)} className="inputClass" required>
                                             <option value="">Select Gender</option>
                                             {GENDER_OPTIONS.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
                                         </select>

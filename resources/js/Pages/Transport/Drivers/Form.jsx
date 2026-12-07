@@ -97,10 +97,10 @@ export default function DriverForm({ driver, employees = [] }) {
                                     Personal Information
                                 </h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <FormInput label="Driver Code *" name="driver_code" value={data.driver_code} onChange={v => setData('driver_code', v.toUpperCase())} error={errors.driver_code} required placeholder="e.g., DRV-001" />
-                                    <FormInput label="Employee (Optional)" name="employee_id" type="select" value={data.employee_id} onChange={v => setData('employee_id', v)} error={errors.employee_id} options={[{ value: '', label: '— None —' }, ...employees]} placeholder="Select employee" />
-                                    <FormInput label="Driver Name *" name="driver_name" value={data.driver_name} onChange={v => setData('driver_name', v)} error={errors.driver_name} required placeholder="e.g., Ram Bahadur" />
-                                    <FormInput label="Phone *" name="phone" value={data.phone} onChange={v => setData('phone', v)} error={errors.phone} required placeholder="e.g., +977-98XXXXXXXX" />
+                                    <FormInput label="Driver Code" name="driver_code" value={data.driver_code} onChange={v => setData('driver_code', v.toUpperCase())} error={errors.driver_code} required placeholder="e.g., DRV-001" />
+                                    <FormInput label="Employee" name="employee_id" type="select" value={data.employee_id} onChange={v => setData('employee_id', v)} error={errors.employee_id} options={[{ value: '', label: '— None —' }, ...employees]} placeholder="Select employee" />
+                                    <FormInput label="Driver Name" name="driver_name" value={data.driver_name} onChange={v => setData('driver_name', v)} error={errors.driver_name} required placeholder="e.g., Ram Bahadur" />
+                                    <FormInput label="Phone" name="phone" value={data.phone} onChange={v => setData('phone', v)} error={errors.phone} required placeholder="e.g., +977-98XXXXXXXX" />
                                     <FormInput label="Alternate Phone" name="alternate_phone" value={data.alternate_phone} onChange={v => setData('alternate_phone', v)} error={errors.alternate_phone} placeholder="e.g., +977-98XXXXXXXX" />
                                     <FormInput label="Blood Group" name="blood_group" type="select" value={data.blood_group} onChange={v => setData('blood_group', v)} error={errors.blood_group} options={BLOOD_GROUPS} placeholder="Select blood group" />
                                 </div>
@@ -116,10 +116,10 @@ export default function DriverForm({ driver, employees = [] }) {
                                     License Details
                                 </h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <FormInput label="License Number *" name="license_number" value={data.license_number} onChange={v => setData('license_number', v.toUpperCase())} error={errors.license_number} required placeholder="e.g., 01-02-1234567" />
+                                    <FormInput label="License Number" name="license_number" value={data.license_number} onChange={v => setData('license_number', v.toUpperCase())} error={errors.license_number} required placeholder="e.g., 01-02-1234567" />
                                     <FormInput label="License Category" name="license_category" type="select" value={data.license_category} onChange={v => setData('license_category', v)} error={errors.license_category} options={LICENSE_CATEGORIES} placeholder="Select license category" />
                                     <FormInput label="License Issue Date" name="license_issue_date" type="date" value={data.license_issue_date} onChange={v => setData('license_issue_date', v)} error={errors.license_issue_date} />
-                                    <FormInput label="License Expiry *" name="license_expiry" type="date" value={data.license_expiry} onChange={v => setData('license_expiry', v)} error={errors.license_expiry} required />
+                                    <FormInput label="License Expiry" name="license_expiry" type="date" value={data.license_expiry} onChange={v => setData('license_expiry', v)} error={errors.license_expiry} required />
                                 </div>
                             </div>
                         </div>
@@ -143,7 +143,7 @@ export default function DriverForm({ driver, employees = [] }) {
                                 <div>
                                    
                                     <div className="space-y-4">
-                                        <FormInput label="Employment Type *" name="employment_type" type="select" value={data.employment_type} onChange={v => setData('employment_type', v)} error={errors.employment_type} options={EMPLOYMENT_TYPES} required placeholder="Select employment type" />
+                                        <FormInput label="Employment Type" name="employment_type" type="select" value={data.employment_type} onChange={v => setData('employment_type', v)} error={errors.employment_type} options={EMPLOYMENT_TYPES} required placeholder="Select employment type" />
                                         <FormInput label="Salary" name="salary" type="number" step="0.01" value={data.salary} onChange={v => setData('salary', v)} error={errors.salary} placeholder="e.g., 25000.00" />
                                     </div>
                                 </div>
@@ -154,7 +154,7 @@ export default function DriverForm({ driver, employees = [] }) {
                                 <div>
                                   
                                     <div className="space-y-4">
-                                        <FormInput label="Status *" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={DRIVER_STATUS_OPTIONS} required placeholder="Select driver status" />
+                                        <FormInput label="Status" name="status" type="select" value={data.status} onChange={v => setData('status', v)} error={errors.status} options={DRIVER_STATUS_OPTIONS} required placeholder="Select driver status" />
                                         <FormInput label="Remarks" name="remarks" type="textarea" rows={4} value={data.remarks} onChange={v => setData('remarks', v)} error={errors.remarks} placeholder="Enter additional remarks or notes..." />
                                     </div>
                                 </div>

@@ -6,9 +6,11 @@ import Button from '@/Components/Shared/Button';
 import { Save, MapPin, Navigation, Search } from 'lucide-react';
 import { TRACKING_EVENT_TYPES, TRACKING_STATUSES, TRACKING_SOURCES } from '@/constants/options';
 
+const DEFAULT_EVENT_TYPE = TRACKING_EVENT_TYPES?.[0]?.value ?? 'booking_confirmed';
+
 const emptyForm = {
     tracking_number: '',
-    event_type: '',
+    event_type: DEFAULT_EVENT_TYPE,   
     status: 'pending',
     location: '',
     country: '',
@@ -38,15 +40,6 @@ export default function TrackingModal({ isOpen, onClose, shipment, locations = [
         }
     }, [isOpen, shipment]);
 
-    const handleEventTypeChange = (v) => {
-        const suggestedStatus = getAutoStatus(v);
-        setFormData(prev => ({
-            ...prev,
-            event_type: v,
-            status: suggestedStatus || prev.status,
-        }));
-    };
-
     const getAutoStatus = (eventType) => {
         const map = {
             'booking_confirmed': 'pending', 'picked_up': 'in_transit', 'arrived_origin': 'at_hub',
@@ -58,19 +51,31 @@ export default function TrackingModal({ isOpen, onClose, shipment, locations = [
         return map[eventType] || null;
     };
 
+    const handleEventTypeChange = (v) => {
+        const suggestedStatus = getAutoStatus(v);
+        setFormData(prev => ({
+            ...prev,
+            event_type: v,
+            status: suggestedStatus || prev.status,
+        }));
+    };
+
     const filteredLocations = useMemo(() => {
         if (!locSearch.trim()) return locations.slice(0, 10);
         const searchLower = locSearch.toLowerCase();
-        return locations.filter(l => 
-            l.label.toLowerCase().includes(searchLower) || l.value.toLowerCase().includes(searchLower)
+        return locations.filter(l =>
+            (l.label ?? '').toLowerCase().includes(searchLower) ||
+            (l.value ?? '').toLowerCase().includes(searchLower)
         ).slice(0, 10);
     }, [locSearch, locations]);
 
     const handleLocationSelect = (loc) => {
         setFormData(prev => ({
             ...prev,
-            location: loc.value,
-            country: loc.country_name || prev.country, 
+            location: loc.location_name ?? loc.label ?? '',
+            country: loc.country_name ?? '',
+            latitude: loc.latitude ?? prev.latitude,
+            longitude: loc.longitude ?? prev.longitude,
         }));
         setLocSearch(loc.label);
         setShowLocDropdown(false);
@@ -104,6 +109,17 @@ export default function TrackingModal({ isOpen, onClose, shipment, locations = [
         });
     };
 
+    // ✅ Country options — country_name as value (text, not UUID)
+    const countryOptions = useMemo(() => {
+        return [
+            { value: '', label: '— Select Country —' },
+            ...countries.map(c => ({
+                value: c.country_name ?? c.value ?? c.label ?? '',
+                label: c.country_name ?? c.label ?? c.value ?? '',
+            })),
+        ];
+    }, [countries]);
+
     return (
         <Modal isOpen={isOpen} onClose={onClose} title="Add Tracking Event" size="lg">
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -134,8 +150,8 @@ export default function TrackingModal({ isOpen, onClose, shipment, locations = [
                     />
                 </div>
 
-                {/* ✅ Searchable Location with Auto-fill Country */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {/* Location search */}
                     <div className="relative">
                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Location</label>
                         <div className="relative">
@@ -167,11 +183,16 @@ export default function TrackingModal({ isOpen, onClose, shipment, locations = [
                         )}
                     </div>
 
+                 
                     <FormInput
-                        label="Country" name="country" type="select" value={formData.country}
+                        label="Country"
+                        name="country"
+                        type="select"
+                        value={formData.country}
                         onChange={(v) => setFormData({ ...formData, country: v })}
                         error={errors.country}
-                        options={[{ value: '', label: '— Select Country —' }, ...countries.map(c => ({ value: c.country_name, label: c.country_name }))]}
+                        options={countryOptions}
+                        placeholder="Select country"
                     />
                 </div>
 
@@ -192,7 +213,7 @@ export default function TrackingModal({ isOpen, onClose, shipment, locations = [
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput label="Description" name="description" type="text"  value={formData.description} onChange={(v) => setFormData({ ...formData, description: v })} error={errors.description} placeholder="e.g., Shipment cleared customs..." />
+                    <FormInput label="Description" name="description" type="text" value={formData.description} onChange={(v) => setFormData({ ...formData, description: v })} error={errors.description} placeholder="e.g., Shipment cleared customs..." />
                     <FormInput label="Source" name="source" type="select" value={formData.source} onChange={(v) => setFormData({ ...formData, source: v })} error={errors.source} options={TRACKING_SOURCES} />
                 </div>
 

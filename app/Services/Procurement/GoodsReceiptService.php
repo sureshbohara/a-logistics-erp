@@ -2,14 +2,17 @@
 
 namespace App\Services\Procurement;
 
-use App\Models\Procurement\{GoodsReceipt, PurchaseOrder};
+use App\Models\Procurement\{GoodsReceipt, PurchaseOrder, GoodsReceiptItem};
 use App\Models\Organization\Branch;
+use App\Models\Jobs\JobCost;
 use App\Services\BaseService;
 use App\Services\Inventory\InventoryService;
+use App\Services\Procurement\Concerns\CreatesGoodsReceiptJournalEntry;
 use Illuminate\Support\Facades\{Auth, DB};
 
 class GoodsReceiptService extends BaseService
 {
+    use CreatesGoodsReceiptJournalEntry; 
 
     public function __construct(protected InventoryService $inventoryService) {}
 
@@ -54,7 +57,6 @@ class GoodsReceiptService extends BaseService
             unset($data['items']);
 
             $data['updated_by'] = Auth::id();
-
             $this->resetPOReceivedQuantity($model);
 
             $model->update($data);
@@ -73,26 +75,26 @@ class GoodsReceiptService extends BaseService
         });
     }
 
-
     public function confirm(GoodsReceipt $gr): GoodsReceipt
     {
-        $gr->load('items.purchaseOrderItem', 'purchaseOrder');
+        $gr->load('items.purchaseOrderItem', 'purchaseOrder', 'purchaseOrder.branch');
+        
         return DB::transaction(function () use ($gr) {
             $gr->update(['status' => 'confirmed', 'updated_by' => Auth::id()]);
-            $defaultWarehouse = \App\Models\Inventory\Warehouse::where('tenant_id', $gr->tenant_id)
-                ->where('is_active', true)
-                ->first();
+            
+            // 1. Robust Warehouse Selection
+            $warehouse = $this->resolveWarehouse($gr);
 
-            if (!$defaultWarehouse) {
-                throw new \Exception("No active warehouse found for this tenant. Please seed or create a warehouse first.");
-            }
+            $totalGrValue = 0;
 
+            // 2. Inventory Stock IN
             foreach ($gr->items as $grItem) {
                 $poItem = $grItem->purchaseOrderItem;
                 $qtyToStock = (float) ($grItem->accepted_quantity ?: $grItem->received_quantity);
+                
                 if ($poItem && $qtyToStock > 0) {
                     $this->inventoryService->recordTransaction(
-                        warehouseId: $defaultWarehouse->id,
+                        warehouseId: $warehouse->id,
                         itemName: $poItem->item_name,
                         unit: $poItem->unit,
                         quantity: $qtyToStock, 
@@ -102,28 +104,162 @@ class GoodsReceiptService extends BaseService
                         date: $gr->receipt_date,
                         remarks: "GR: {$gr->receipt_number} - PO: {$gr->purchaseOrder->po_number}",
                         category: 'Procurement',
-                        minimumStock: 0
+                        minimumStock: 0,
+                        costPrice: (float) $poItem->unit_price 
                     );
+
+                    $totalGrValue += ($qtyToStock * $poItem->unit_price);
                 }
             }
+
+         
+            if ($totalGrValue > 0) {
+                $this->createCostJournal($gr, $totalGrValue);
+            }
+
+            // 4. Auto Job Cost Tracking
+            if (!empty($gr->purchaseOrder->job_id) && $totalGrValue > 0) {
+                JobCost::create([
+                    'tenant_id' => Auth::user()->tenant_id,
+                    'job_id' => $gr->purchaseOrder->job_id,
+                    'cost_category' => 'Material / Goods Received',
+                    'source_module' => 'Goods Receipt',
+                    'source_record_id' => $gr->id,
+                    'source_record_type' => GoodsReceipt::class,
+                    'description' => "GR: {$gr->receipt_number} for PO: {$gr->purchaseOrder->po_number}",
+                    'amount' => $totalGrValue,
+                    'currency_id' => $gr->purchaseOrder->currency_id,
+                    'exchange_rate' => $gr->purchaseOrder->exchange_rate ?? 1,
+                    'base_amount' => $totalGrValue * ($gr->purchaseOrder->exchange_rate ?? 1),
+                    'transaction_date' => $gr->receipt_date,
+                    'status' => 'posted',
+                    'created_by' => Auth::id(),
+                ]);
+            }
+
             $this->updatePOReceivedQuantity($gr);
             $this->updatePOStatus($gr->purchaseOrder);
+            
             return $gr->fresh(['items.purchaseOrderItem', 'purchaseOrder.supplier', 'branch', 'receivedBy']);
         });
     }
-    
+
+ 
+    protected function createCostJournal(GoodsReceipt $gr, float $totalValue): void
+    {
+        $this->createGoodsReceiptJournalEntry(
+            reference: $gr,
+            entryType: 'goods_receipt_confirmation',
+            linesConfig: [
+                [
+                    'account_key' => 'inventory_asset', 
+                    'debit'       => $totalValue,
+                    'credit'      => 0,
+                    'description' => "Inventory IN - GR: {$gr->receipt_number}",
+                ],
+                [
+                    'account_key' => 'payable', 
+                    'debit'       => 0,
+                    'credit'      => $totalValue,
+                    'description' => "GR/IR Clearing - PO: {$gr->purchaseOrder->po_number}",
+                ],
+            ],
+            meta: [
+                'entry_date'    => $gr->receipt_date,
+                'currency_id'   => $gr->purchaseOrder->currency_id,
+                'exchange_rate' => $gr->purchaseOrder->exchange_rate ?? 1,
+                'branch_id'     => $gr->purchaseOrder->branch_id,
+                'description'   => "Goods Receipt confirmed: {$gr->receipt_number} — PO #{$gr->purchaseOrder->po_number}",
+            ]
+        );
+    }
+
+   
+    public function cancel(GoodsReceipt $gr): GoodsReceipt
+    {
+        return DB::transaction(function () use ($gr) {
+            if ($gr->status === 'cancelled') {
+                throw new \Exception("Goods Receipt is already cancelled.");
+            }
+
+ 
+            $this->reverseGoodsReceiptJournalEntry($gr, 'goods_receipt_confirmation');
+
+            $warehouse = $this->resolveWarehouse($gr);
+
+            foreach ($gr->items as $grItem) {
+                $poItem = $grItem->purchaseOrderItem;
+                $qtyToReverse = (float) ($grItem->accepted_quantity ?: $grItem->received_quantity);
+                
+                if ($poItem && $qtyToReverse > 0 && $warehouse) {
+                    $this->inventoryService->recordTransaction(
+                        warehouseId: $warehouse->id,
+                        itemName: $poItem->item_name,
+                        unit: $poItem->unit,
+                        quantity: $qtyToReverse, 
+                        type: 'out', 
+                        refType: 'goods_receipt_cancelled',
+                        refId: (string) $gr->id,
+                        date: now()->toDateString(),
+                        remarks: "CANCELLED GR: {$gr->receipt_number}",
+                        category: 'Procurement',
+                        costPrice: (float) $poItem->unit_price
+                    );
+                }
+            }
+
+            JobCost::where('source_record_type', GoodsReceipt::class)
+                ->where('source_record_id', $gr->id)
+                ->delete();
+
+            $gr->update(['status' => 'cancelled', 'updated_by' => Auth::id()]);
+            $this->resetPOReceivedQuantity($gr);
+            $this->updatePOStatus($gr->purchaseOrder);
+
+            return $gr->fresh();
+        });
+    }
+
+  
+    protected function resolveWarehouse(GoodsReceipt $gr): \App\Models\Inventory\Warehouse
+    {
+        $warehouse = null;
+
+        if ($gr->warehouse_id) {
+            $warehouse = \App\Models\Inventory\Warehouse::where('id', $gr->warehouse_id)
+                ->where('tenant_id', $gr->tenant_id)
+                ->where('is_active', true)
+                ->first();
+        }
+
+        if (!$warehouse && $gr->purchaseOrder->branch_id) {
+            $warehouse = \App\Models\Inventory\Warehouse::where('branch_id', $gr->purchaseOrder->branch_id)
+                ->where('tenant_id', $gr->tenant_id)
+                ->where('is_active', true)
+                ->first();
+        }
+
+        if (!$warehouse) {
+            $warehouse = \App\Models\Inventory\Warehouse::where('tenant_id', $gr->tenant_id)
+                ->where('is_active', true)
+                ->first();
+        }
+
+        if (!$warehouse) {
+            throw new \Exception("No active warehouse found. Please create an active warehouse in Inventory settings.");
+        }
+
+        return $warehouse;
+    }
 
     private function updatePOReceivedQuantity(GoodsReceipt $gr): void
     {
         foreach ($gr->items as $grItem) {
             $poItem = $grItem->purchaseOrderItem;
             if ($poItem) {
-                $totalReceived = \App\Models\Procurement\GoodsReceiptItem::where('purchase_order_item_id', $poItem->id)
-                    ->whereHas('goodsReceipt', function($q) {
-                        $q->where('status', '!=', 'cancelled');
-                    })
+                $totalReceived = GoodsReceiptItem::where('purchase_order_item_id', $poItem->id)
+                    ->whereHas('goodsReceipt', fn($q) => $q->where('status', '!=', 'cancelled'))
                     ->sum('received_quantity');
-                
                 $poItem->update(['received_quantity' => $totalReceived]);
             }
         }
@@ -134,13 +270,10 @@ class GoodsReceiptService extends BaseService
         foreach ($gr->items as $grItem) {
             $poItem = $grItem->purchaseOrderItem;
             if ($poItem) {
-                $totalReceived = \App\Models\Procurement\GoodsReceiptItem::where('purchase_order_item_id', $poItem->id)
+                $totalReceived = GoodsReceiptItem::where('purchase_order_item_id', $poItem->id)
                     ->where('goods_receipt_id', '!=', $gr->id)
-                    ->whereHas('goodsReceipt', function($q) {
-                        $q->where('status', '!=', 'cancelled');
-                    })
+                    ->whereHas('goodsReceipt', fn($q) => $q->where('status', '!=', 'cancelled'))
                     ->sum('received_quantity');
-                
                 $poItem->update(['received_quantity' => $totalReceived]);
             }
         }
@@ -148,13 +281,8 @@ class GoodsReceiptService extends BaseService
 
     private function updatePOStatus(PurchaseOrder $po): void
     {
-        $allItemsReceived = $po->items->every(function($item) {
-            return $item->received_quantity >= $item->quantity;
-        });
-
-        $someItemsReceived = $po->items->some(function($item) {
-            return $item->received_quantity > 0;
-        });
+        $allItemsReceived = $po->items->every(fn($item) => $item->received_quantity >= $item->quantity);
+        $someItemsReceived = $po->items->some(fn($item) => $item->received_quantity > 0);
 
         if ($allItemsReceived && $po->status !== 'received') {
             $po->update(['status' => 'received']);

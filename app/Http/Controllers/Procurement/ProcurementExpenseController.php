@@ -17,7 +17,15 @@ class ProcurementExpenseController extends Controller
     {
         return Inertia::render('Procurement/Expenses/Index', [
             'expenses' => $this->service->getAll($request->all()),
-            'filters'  => $request->only('search', 'status', 'supplier_id'),
+            'filters'  => $request->only('search', 'status', 'supplier_id', 'job_id'),
+            ...$this->service->getDropdownData(),
+        ]);
+    }
+
+    public function create()
+    {
+        return Inertia::render('Procurement/Expenses/Form', [
+            'expense' => null,
             ...$this->service->getDropdownData(),
         ]);
     }
@@ -25,24 +33,43 @@ class ProcurementExpenseController extends Controller
     public function store(ProcurementExpenseRequest $request)
     {
         $this->service->create($request->validated());
-        return back()->with('success', 'Expense created.');
+        return redirect()->route('procurement.expenses.index')->with('success', 'Procurement expense created successfully.');
+    }
+
+    public function show(ProcurementExpense $expense)
+    {
+        return Inertia::render('Procurement/Expenses/Show', [
+            'expense' => $expense->load(['supplier', 'job', 'purchaseOrder', 'currency', 'approvedBy']),
+        ]);
+    }
+
+    public function edit(ProcurementExpense $expense)
+    {
+        return Inertia::render('Procurement/Expenses/Form', [
+            'expense' => $expense,
+            ...$this->service->getDropdownData(),
+        ]);
     }
 
     public function update(ProcurementExpenseRequest $request, ProcurementExpense $expense)
     {
         $this->service->update($expense, $request->validated());
-        return back()->with('success', 'Expense updated.');
+        return redirect()->route('procurement.expenses.index')->with('success', 'Procurement expense updated successfully.');
     }
 
     public function destroy(ProcurementExpense $expense)
     {
         $this->service->delete($expense);
-        return back()->with('success', 'Expense deleted.');
+        return back()->with('success', 'Expense deleted successfully.');
     }
 
     public function approve(ProcurementExpense $expense)
     {
-        $this->service->approve($expense);
-        return back()->with('success', 'Expense approved.');
+        try {
+            $this->service->approve($expense);
+            return back()->with('success', 'Expense approved and Journal Entry created successfully.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Failed to approve: ' . $e->getMessage());
+        }
     }
 }

@@ -29,6 +29,7 @@ class JournalEntryRequest extends FormRequest
             'currency_id' => 'required|uuid|exists:currencies,id',
             'exchange_rate' => 'nullable|numeric|min:0',
             'description' => 'required|string',
+            'entry_type' => 'required|string',
             'status' => 'required|in:draft,posted,reversed,cancelled',
             'lines' => 'required|array|min:2',
             'lines.*.account_id' => 'required|uuid|exists:chart_of_accounts,id',

@@ -11,46 +11,48 @@ class HolidaySeeder extends Seeder
 {
     public function run(): void
     {
-        $tenant = Tenant::first();
-
+        $tenant = Tenant::where('code', 'ORG-001')->first();
         if (!$tenant) {
             $this->command->error('❌ Run TenantSeeder first!');
             return;
         }
 
+        $year = now()->year;
+
         $holidays = [
-            ['New Year 2082', '2025-04-14', 'public'],
-            ['Labour Day', '2025-05-01', 'public'],
-            ['Republic Day', '2025-05-29', 'public'],
-            ['Constitution Day', '2025-09-19', 'public'],
-            ['Dashain (Ghatasthapana)', '2025-09-22', 'public'],
-            ['Dashain (Vijaya Dashami)', '2025-10-02', 'public'],
-            ['Tihar (Bhai Tika)', '2025-10-23', 'public'],
-            ['Chhath', '2025-10-28', 'public'],
-            ['Christmas', '2025-12-25', 'public'],
-            ['Maha Shivaratri', '2026-02-15', 'public'],
-            ['Holi', '2026-03-04', 'public'],
-            ['Buddha Jayanti', '2026-05-12', 'public'],
+            ['holiday_name' => 'New Year',            'holiday_date' => "{$year}-01-01", 'holiday_type' => 'public',   'is_paid' => true],
+            ['holiday_name' => 'Prithvi Jayanti',     'holiday_date' => "{$year}-01-11", 'holiday_type' => 'public',   'is_paid' => true],
+            ['holiday_name' => 'Martyrs Day',         'holiday_date' => "{$year}-01-30", 'holiday_type' => 'public',   'is_paid' => true],
+            ['holiday_name' => 'Women\'s Day',        'holiday_date' => "{$year}-03-08", 'holiday_type' => 'public',   'is_paid' => true],
+            ['holiday_name' => 'Nepali New Year',     'holiday_date' => "{$year}-04-14", 'holiday_type' => 'public',   'is_paid' => true],
+            ['holiday_name' => 'Labour Day',          'holiday_date' => "{$year}-05-01", 'holiday_type' => 'public',   'is_paid' => true],
+            ['holiday_name' => 'Republic Day',        'holiday_date' => "{$year}-05-29", 'holiday_type' => 'public',   'is_paid' => true],
+            ['holiday_name' => 'Constitution Day',    'holiday_date' => "{$year}-09-19", 'holiday_type' => 'public',   'is_paid' => true],
+            ['holiday_name' => 'Dashain',             'holiday_date' => "{$year}-10-02", 'holiday_type' => 'festival', 'is_paid' => true],
+            ['holiday_name' => 'Tihar',               'holiday_date' => "{$year}-11-01", 'holiday_type' => 'festival', 'is_paid' => true],
+            ['holiday_name' => 'Chhath',              'holiday_date' => "{$year}-11-07", 'holiday_type' => 'festival', 'is_paid' => true],
+            ['holiday_name' => 'Christmas',           'holiday_date' => "{$year}-12-25", 'holiday_type' => 'festival', 'is_paid' => true],
         ];
 
-        foreach ($holidays as [$name, $date, $type]) {
-            $exists = Holiday::where('tenant_id', $tenant->id)
-                ->whereDate('holiday_date', $date)
-                ->where('holiday_name', $name)
-                ->exists();
+        $created = 0;
 
-            if (!$exists) {
-                Holiday::create([
-                    'id' => Str::uuid(),
-                    'tenant_id' => $tenant->id,
-                    'holiday_date' => $date,
-                    'holiday_name' => $name,
-                    'holiday_type' => $type,
-                    'is_paid' => true,
-                ]);
-            }
+        foreach ($holidays as $holiday) {
+            $record = Holiday::firstOrCreate(
+                [
+                    'tenant_id'    => $tenant->id,
+                    'holiday_date' => $holiday['holiday_date'],
+                    'holiday_name' => $holiday['holiday_name'],
+                ],
+                array_merge($holiday, [
+                    'id'           => (string) Str::uuid(),
+                    'tenant_id'    => $tenant->id,
+                    'is_recurring' => true,
+                ])
+            );
+
+            $record->wasRecentlyCreated && $created++;
         }
 
-        $this->command->info('✅ Holidays seeded! Total: ' . count($holidays));
+        $this->command->info("✅ Holidays seeded. Created: {$created}");
     }
 }

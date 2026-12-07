@@ -41,7 +41,7 @@ return new class extends Migration
             $table->timestamps();
             $table->uuid('created_by')->nullable();
             $table->uuid('updated_by')->nullable();
-            $table->unique(['tenant_id', 'employee_id', 'account_number']);
+            $table->unique(['employee_id', 'account_number']);
         });
 
         Schema::create('employee_salaries', function (Blueprint $table) {
@@ -91,7 +91,7 @@ return new class extends Migration
             $table->timestamps();
             $table->uuid('created_by')->nullable();
             $table->uuid('updated_by')->nullable();
-            $table->unique(['employee_id', 'leave_type_id', 'year'], 'leave_bal_emp_type_year');
+            $table->unique(['tenant_id', 'employee_id', 'leave_type_id', 'year'], 'leave_bal_tenant_emp_type_year');
         });
 
         Schema::create('leave_requests', function (Blueprint $table) {
@@ -146,7 +146,7 @@ return new class extends Migration
             $table->timestamps();
             $table->uuid('created_by')->nullable();
             $table->uuid('updated_by')->nullable();
-            $table->unique(['employee_id', 'attendance_date']);
+            $table->unique(['tenant_id', 'employee_id', 'attendance_date']);
         });
 
         Schema::create('working_hours', function (Blueprint $table) {

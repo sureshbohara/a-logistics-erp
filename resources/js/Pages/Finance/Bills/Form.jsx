@@ -31,11 +31,8 @@ export default function BillForm({ bill, suppliers = [], branches = [], currenci
         supplier_bill_number: bill?.supplier_bill_number ?? '',
         supplier_id: bill?.supplier_id ?? '',
         job_id: bill?.job_id ?? '',
-
         bill_date: bill?.bill_date ? formatDate(bill.bill_date) : today,
-
         due_date: bill?.due_date ? formatDate(bill.due_date) : today,
-
         currency_id: bill?.currency_id ?? (currencies[0]?.value ?? ''),
         exchange_rate: bill?.exchange_rate ?? 1,
         status: bill?.status ?? 'draft',
@@ -67,7 +64,7 @@ export default function BillForm({ bill, suppliers = [], branches = [], currenci
             ...newItems[index],
             charge_code_id: chargeId,
             item_name: selected?.charge_name || '',
-            unit: 'job',
+            unit: selected?.unit || 'job',
             unit_price: selected?.default_price || 0,
         };
         setData({ ...data, items: newItems });
@@ -121,10 +118,7 @@ export default function BillForm({ bill, suppliers = [], branches = [], currenci
                 </div>
 
                 <form onSubmit={submit}>
-                    {/* Single Card Container */}
                     <div className="card p-6 space-y-6">
-
-                        {/* Section 1: Bill Details */}
                         <div>
                             <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
                                 <Receipt className="w-5 h-5 text-blue-600" /> Bill Details
@@ -143,10 +137,6 @@ export default function BillForm({ bill, suppliers = [], branches = [], currenci
                             </div>
                         </div>
 
-                  
-                      
-
-              
                         <div className="p-4 -mx-4 rounded-lg bg-blue-50/50 dark:bg-slate-800/50 border border-blue-100 dark:border-slate-700">
                             <div className="flex justify-between items-center mb-4">
                                 <h2 className="text-lg font-semibold">Bill Items</h2>
@@ -158,95 +148,50 @@ export default function BillForm({ bill, suppliers = [], branches = [], currenci
                             <div className="space-y-3">
                                 {data.items.map((item, index) => (
                                     <div key={index} className="p-4 rounded-lg border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-900 space-y-3">
-                          
                                         <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
                                             <div className="md:col-span-5">
                                                 <label className="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Charge Code</label>
-                                                <select
-                                                    value={item.charge_code_id}
-                                                    onChange={(e) => handleChargeSelect(index, e.target.value)}
-                                                    className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                                                >
+                                                <select value={item.charge_code_id} onChange={(e) => handleChargeSelect(index, e.target.value)} className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
                                                     <option value="">Select Charge</option>
                                                     {chargeCodes.map(opt => (
-                                                        <option key={opt.id} value={opt.id}>
-                                                            {opt.charge_code} - {opt.charge_name}
-                                                        </option>
+                                                        <option key={opt.id} value={opt.id}>{opt.charge_code} - {opt.charge_name}</option>
                                                     ))}
                                                 </select>
                                             </div>
                                             <div className="md:col-span-6">
                                                 <label className="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Item Name *</label>
-                                                <input
-                                                    type="text"
-                                                    value={item.item_name}
-                                                    onChange={(e) => updateItem(index, 'item_name', e.target.value)}
-                                                    className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                                                    placeholder="Item description"
-                                                />
-                                                {errors[`items.${index}.item_name`] && (
-                                                    <p className="text-xs text-red-500 mt-1">{errors[`items.${index}.item_name`]}</p>
-                                                )}
+                                                <input type="text" value={item.item_name} onChange={(e) => updateItem(index, 'item_name', e.target.value)} className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Item description" />
+                                                {errors[`items.${index}.item_name`] && <p className="text-xs text-red-500 mt-1">{errors[`items.${index}.item_name`]}</p>}
                                             </div>
                                             <div className="md:col-span-1 flex items-end justify-end pb-2">
                                                 {data.items.length > 1 && (
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => removeItem(index)}
-                                                        className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors"
-                                                        title="Remove"
-                                                    >
+                                                    <button type="button" onClick={() => removeItem(index)} className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors" title="Remove">
                                                         <Trash2 className="w-4 h-4" />
                                                     </button>
                                                 )}
                                             </div>
                                         </div>
 
-                                        
                                         <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
                                             <div>
                                                 <label className="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Qty</label>
-                                                <input
-                                                    type="number" min="0.001" step="0.001"
-                                                    value={item.quantity}
-                                                    onChange={(e) => updateItem(index, 'quantity', e.target.value)}
-                                                    className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-right"
-                                                />
+                                                <input type="number" min="0.001" step="0.001" value={item.quantity} onChange={(e) => updateItem(index, 'quantity', e.target.value)} className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-right" />
                                             </div>
                                             <div>
                                                 <label className="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Unit</label>
-                                                <input
-                                                    type="text"
-                                                    value={item.unit}
-                                                    onChange={(e) => updateItem(index, 'unit', e.target.value)}
-                                                    className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                                                />
+                                                <input type="text" value={item.unit} onChange={(e) => updateItem(index, 'unit', e.target.value)} className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none" />
                                             </div>
                                             <div>
                                                 <label className="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Unit Price</label>
-                                                <input
-                                                    type="number" min="0" step="0.01"
-                                                    value={item.unit_price}
-                                                    onChange={(e) => updateItem(index, 'unit_price', e.target.value)}
-                                                    className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-right"
-                                                />
+                                                <input type="number" min="0" step="0.01" value={item.unit_price} onChange={(e) => updateItem(index, 'unit_price', e.target.value)} className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-right" />
                                             </div>
                                             <div>
                                                 <label className="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Discount</label>
-                                                <input
-                                                    type="number" min="0" step="0.01"
-                                                    value={item.discount}
-                                                    onChange={(e) => updateItem(index, 'discount', e.target.value)}
-                                                    className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-right"
-                                                />
+                                                <input type="number" min="0" step="0.01" value={item.discount} onChange={(e) => updateItem(index, 'discount', e.target.value)} className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none text-right" />
                                             </div>
                                             <div>
                                                 <label className="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Tax</label>
-                                                <select
-                                                    value={item.tax_id}
-                                                    onChange={(e) => handleTaxChange(index, e.target.value)}
-                                                    className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none"
-                                                >
+                                                <select value={item.tax_id} onChange={(e) => handleTaxChange(index, e.target.value)} className="w-full h-10 px-3 text-sm rounded-lg border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none">
                                                     <option value="">No Tax</option>
                                                     {taxRates.map(tax => (
                                                         <option key={tax.id} value={tax.id}>{tax.tax_name} ({tax.rate}%)</option>
@@ -257,10 +202,7 @@ export default function BillForm({ bill, suppliers = [], branches = [], currenci
                                                 <label className="block mb-1 text-xs font-medium text-gray-600 dark:text-gray-400">Line Total</label>
                                                 <div className="h-10 flex items-center justify-end px-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
                                                     <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
-                                                        {formatNumber(
-                                                            Math.max(0, (Number(item.quantity) * Number(item.unit_price)) - Number(item.discount)) * (1 + Number(item.tax_rate) / 100),
-                                                            2
-                                                        )}
+                                                        {formatNumber(Math.max(0, (Number(item.quantity) * Number(item.unit_price)) - Number(item.discount)) * (1 + Number(item.tax_rate) / 100), 2)}
                                                     </span>
                                                 </div>
                                             </div>
@@ -270,18 +212,14 @@ export default function BillForm({ bill, suppliers = [], branches = [], currenci
                             </div>
                         </div>
 
-                     
                         <div>
                             <h2 className="text-lg font-semibold mb-4">Additional Info</h2>
                             <FormInput label="Notes" name="notes" type="textarea" rows={3} value={data.notes} onChange={v => setData('notes', v)} error={errors.notes} placeholder="Internal notes or payment instructions..." />
                         </div>
 
-                  
                         <div className="border-t border-gray-200 dark:border-slate-700"></div>
 
-                    
                         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                      
                             <div className="flex-1">
                                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                                     <div>
@@ -305,7 +243,6 @@ export default function BillForm({ bill, suppliers = [], branches = [], currenci
                                 </div>
                             </div>
 
-                      
                             <div className="flex gap-3">
                                 <Link href={route('finance.bills.index')}>
                                     <Button variant="secondary">Cancel</Button>

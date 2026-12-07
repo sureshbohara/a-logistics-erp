@@ -51,6 +51,22 @@ return new class extends Migration
             $table->index(['tenant_id', 'status']);
         });
 
+        Schema::create('shipment_status_histories', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('tenant_id')->constrained('tenants')->cascadeOnDelete();
+            $table->foreignUuid('shipment_id')->constrained('shipments')->cascadeOnDelete();
+            $table->string('previous_status', 50)->nullable();
+            $table->string('new_status', 50);
+            $table->foreignUuid('changed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->text('remarks')->nullable();
+            $table->timestamp('changed_at');
+            $table->timestamps();
+            $table->uuid('created_by')->nullable();
+            $table->uuid('updated_by')->nullable();
+
+            $table->index(['shipment_id', 'changed_at']);
+        });
+
         Schema::create('shipment_routes', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('tenant_id')->constrained('tenants')->cascadeOnDelete();
@@ -125,7 +141,7 @@ return new class extends Migration
             $table->string('bill_of_lading_number', 100)->nullable();
             $table->string('master_bl_number', 100)->nullable();
             $table->string('house_bl_number', 100)->nullable();
-            $table->integer('container_count')->nullable()->default(0)->change();
+            $table->integer('container_count')->nullable()->default(0); 
             $table->string('container_type', 30)->nullable();
             $table->string('loading_port');
             $table->string('discharge_port');
@@ -297,6 +313,7 @@ return new class extends Migration
         Schema::dropIfExists('air_freight_details');
         Schema::dropIfExists('shipment_bookings');
         Schema::dropIfExists('shipment_routes');
+        Schema::dropIfExists('shipment_status_histories');  
         Schema::dropIfExists('shipments');
     }
 };

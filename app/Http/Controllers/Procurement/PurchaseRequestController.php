@@ -8,17 +8,16 @@ use App\Models\Procurement\PurchaseRequest;
 use App\Services\Procurement\PurchaseRequestService;
 use App\Services\Approval\ApprovalService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class PurchaseRequestController extends Controller
 {
-
-     public function __construct(
+    public function __construct(
         protected PurchaseRequestService $service,
         protected ApprovalService $approvalService
     ) {}
 
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         return inertia('Procurement/PurchaseRequests/Index', [
             'requests' => $this->service->getAll($request->all()),
             'filters'  => $request->only('search', 'status', 'priority'),
@@ -26,19 +25,22 @@ class PurchaseRequestController extends Controller
         ]);
     }
 
-    public function create(){
+    public function create()
+    {
         return inertia('Procurement/PurchaseRequests/Form', [
             'purchaseRequest' => null,
             ...$this->service->getDropdownData(),
         ]);
     }
 
-    public function store(PurchaseRequestRequest $request){
+    public function store(PurchaseRequestRequest $request)
+    {
         $this->service->create($request->validated());
         return redirect()->route('procurement.purchase-requests.index')->with('success', 'Purchase request created successfully.');
     }
 
-    public function show(PurchaseRequest $purchaseRequest){
+    public function show(PurchaseRequest $purchaseRequest)
+    {
         $purchaseRequest->load([
             'items',
             'branch',
@@ -54,17 +56,21 @@ class PurchaseRequestController extends Controller
         ]);
     }
 
-    public function edit(PurchaseRequest $purchaseRequest){
+    public function edit(PurchaseRequest $purchaseRequest)
+    {
         return inertia('Procurement/PurchaseRequests/Form', [
             'purchaseRequest' => $purchaseRequest->load('items'),
             ...$this->service->getDropdownData(),
         ]);
     }
 
-     public function update(PurchaseRequestRequest $request, PurchaseRequest $purchaseRequest){
+    public function update(PurchaseRequestRequest $request, PurchaseRequest $purchaseRequest)
+    {
         $oldStatus = $purchaseRequest->status;
         $newStatus = $request->status;
+        
         $this->service->update($purchaseRequest, $request->validated());
+        
         if ($oldStatus !== 'submitted' && $newStatus === 'submitted') {
             try {
                 $this->approvalService->createRequest(
@@ -76,17 +82,18 @@ class PurchaseRequestController extends Controller
                 return back()->with('error', 'Request updated, but Approval failed: ' . $e->getMessage());
             }
         }
-        return redirect()->route('procurement.purchase-requests.index')
-            ->with('success', 'Purchase request updated successfully.');
+        
+        return redirect()->route('procurement.purchase-requests.index')->with('success', 'Purchase request updated successfully.');
     }
-    
 
-    public function destroy(PurchaseRequest $purchaseRequest){
+    public function destroy(PurchaseRequest $purchaseRequest)
+    {
         $this->service->delete($purchaseRequest);
         return back()->with('success', 'Purchase request deleted successfully.');
     }
 
-    public function approve(PurchaseRequest $purchaseRequest){
+    public function approve(PurchaseRequest $purchaseRequest)
+    {
         $this->service->approve($purchaseRequest);
         return back()->with('success', 'Request approved successfully.');
     }

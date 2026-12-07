@@ -20,6 +20,11 @@ class DatabaseSeeder extends Seeder
             DesignationSeeder::class,
             EmployeeSeeder::class,
 
+              // ── Phase 4: Auth & Security ──────────────────
+            PermissionSeeder::class,
+            RoleSeeder::class,
+            UserSeeder::class,
+
             // ── Phase 3: Tenant-Scoped Master ─────────────
             PaymentTermSeeder::class,
             TaxRateSeeder::class,
@@ -32,10 +37,7 @@ class DatabaseSeeder extends Seeder
             WorkingHourSeeder::class,
             ApprovalWorkflowSeeder::class,
 
-            // ── Phase 4: Auth & Security ──────────────────
-            PermissionSeeder::class,
-            RoleSeeder::class,
-            UserSeeder::class,
+          
 
             // ── Phase 5: CRM ──────────────────────────────
             CustomerSeeder::class,
@@ -46,7 +48,17 @@ class DatabaseSeeder extends Seeder
             AccountingPeriodSeeder::class,
             BankAccountSeeder::class,
             WarehouseSeeder::class,
-            JobSeede::class,
+            JobSeeder::class,
+            TransportChartOfAccountsSeeder::class,
+            VehiclesSeeder::class,
+            DriversSeeder::class,
+            ShipmentChartOfAccountsSeeder::class,
+            CustomsChartOfAccountsSeeder::class,
+            ProcurementChartOfAccountsSeeder::class,
+
+            SalaryComponentSeeder::class,
+            LeaveTypeSeeder::class,
+            PayrollTestSeeder::class,
         ]);
 
         $this->command->info('');

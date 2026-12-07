@@ -7,9 +7,14 @@ use App\Models\Organization\{Branch, Employee};
 use App\Models\Jobs\Job;
 use App\Models\Shipment\Shipment;
 use App\Services\BaseService;
+use App\Services\Transport\Concerns\CreatesTransportJournalEntry;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
 
 class TripService extends BaseService
 {
+    use CreatesTransportJournalEntry;
+
     protected array $searchable = ['trip_number', 'origin', 'destination'];
     protected array $filterable = ['status', 'trip_type', 'vehicle_id', 'driver_id', 'branch_id'];
     protected array $relations  = ['vehicle', 'driver', 'helper', 'branch', 'job', 'shipment'];
@@ -19,10 +24,63 @@ class TripService extends BaseService
         return Trip::class;
     }
 
-    public function create(array $data): \Illuminate\Database\Eloquent\Model
+    public function create(array $data): Model
     {
-        $data['trip_number'] = $data['trip_number'] ?? (new Trip())->generateNumber('trip_number');
-        return parent::create($data);
+        return DB::transaction(function () use ($data) {
+            $data['trip_number'] = $data['trip_number'] ?? (new Trip())->generateNumber('trip_number');
+            return parent::create($data);
+        });
+    }
+
+    public function update(Model $model, array $data): Model
+    {
+        return DB::transaction(function () use ($model, $data) {
+            $previousStatus = $model->status;
+
+            /** @var Trip $model */
+            $model = parent::update($model, $data);
+
+            if ($previousStatus !== 'completed' && $model->status === 'completed') {
+                $this->recognizeTripRevenue($model);
+            } elseif ($previousStatus === 'completed' && $model->status !== 'completed') {
+                $this->reverseTransportJournalEntry($model, 'trip_revenue');
+            }
+
+            return $model->load($this->relations);
+        });
+    }
+
+    protected function recognizeTripRevenue(Trip $trip): void
+    {
+        $revenue = (float) ($trip->total_revenue ?? 0);
+
+        if ($revenue <= 0) {
+            return;
+        }
+
+        $this->createTransportJournalEntry(
+            reference: $trip,
+            entryType: 'trip_revenue',
+            linesConfig: [
+                [
+                    'account_key' => 'receivable',
+                    'debit'       => $revenue,
+                    'credit'      => 0,
+                    'description' => "AR — Trip {$trip->trip_number}",
+                ],
+                [
+                    'account_key' => 'transport_revenue',
+                    'debit'       => 0,
+                    'credit'      => $revenue,
+                    'description' => "Revenue — Trip {$trip->trip_number}",
+                ],
+            ],
+            meta: [
+                'entry_date'  => optional($trip->actual_end_date)->toDateString() ?? now()->toDateString(),
+                'branch_id'   => $trip->branch_id,
+                'description' => "Trip revenue recognized: {$trip->trip_number}",
+            ]
+        );
     }
 
     public function getDropdownData(): array
@@ -40,8 +98,6 @@ class TripService extends BaseService
                 ->map(fn($j) => ['value' => (string)$j->id, 'label' => "{$j->job_number} - {$j->job_title}"])->values(),
             'shipments' => Shipment::select('id', 'shipment_number')->get()
                 ->map(fn($s) => ['value' => (string)$s->id, 'label' => $s->shipment_number])->values(),
-            
-         
             'locations' => \App\Models\Master\Location::active()
                 ->with('country')
                 ->get()
@@ -49,7 +105,7 @@ class TripService extends BaseService
                     $countryName = $l->country ? $l->country->country_name : 'Unknown';
                     return [
                         'value' => $l->location_name,
-                        'label' => $l->location_code . ' - ' . $l->location_name . ' (' . $countryName . ')'
+                        'label' => $l->location_code . ' - ' . $l->location_name . ' (' . $countryName . ')',
                     ];
                 })->values(),
         ];

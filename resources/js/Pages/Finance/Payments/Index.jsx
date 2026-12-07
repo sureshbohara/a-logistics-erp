@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Head, router } from '@inertiajs/react';
-import { Plus, Search, CreditCard } from 'lucide-react';
+import { Plus, Search, CreditCard, Pencil, Trash2, CheckCircle } from 'lucide-react';
 import AppLayout from '@/Components/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
@@ -41,7 +41,9 @@ export default function PaymentsIndex({ payments, filters = {} }) {
     };
 
     const handleConfirm = (id) => {
-        router.post(route('finance.payments.confirm', id), {}, { preserveScroll: true });
+        if (confirm('Are you sure you want to confirm this payment? This will generate a Journal Entry.')) {
+            router.post(route('finance.payments.confirm', id), {}, { preserveScroll: true });
+        }
     };
 
     return (
@@ -125,11 +127,21 @@ export default function PaymentsIndex({ payments, filters = {} }) {
                                         </td>
                                         <td className="table-td text-right">
                                             <div className="flex justify-end gap-2">
+                                      
+                                                <a href={route('finance.payments.edit', pay.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded border border-blue-200 text-xs" title="Edit">
+                                                    <Pencil className="w-3.5 h-3.5" />
+                                                </a>
+                                                
+                                               
                                                 {pay.status === 'draft' && (
-                                                    <button onClick={() => handleConfirm(pay.id)} className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded border border-emerald-200 text-xs">Confirm</button>
+                                                    <button onClick={() => handleConfirm(pay.id)} className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded border border-emerald-200 text-xs" title="Confirm & Post JE">
+                                                        <CheckCircle className="w-3.5 h-3.5" />
+                                                    </button>
                                                 )}
-                                                <a href={route('finance.payments.show', pay.id)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded border border-blue-200 text-xs">View</a>
-                                                <button onClick={() => handleDelete(pay.id, pay.payment_number)} className="p-1.5 text-red-600 hover:bg-red-50 rounded border border-red-200 text-xs">Delete</button>
+                                                
+                                                <button onClick={() => handleDelete(pay.id, pay.payment_number)} className="p-1.5 text-red-600 hover:bg-red-50 rounded border border-red-200 text-xs" title="Delete">
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                </button>
                                             </div>
                                         </td>
                                     </tr>

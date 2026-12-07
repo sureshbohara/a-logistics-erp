@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class InventoryService
 {
+   
     public function recordTransaction(
         string $warehouseId,
         string $itemName,
@@ -19,11 +20,16 @@ class InventoryService
         string $date,
         ?string $remarks = null,
         string $category = 'General', 
-        float $minimumStock = 0  
+        float $minimumStock = 0,
+        float $costPrice = 0.0  
     ): void {
-        DB::transaction(function () use ($warehouseId, $itemName, $unit, $quantity, $type, $refType, $refId, $date, $remarks, $category, $minimumStock) {
+        DB::transaction(function () use (
+            $warehouseId, $itemName, $unit, $quantity, $type, 
+            $refType, $refId, $date, $remarks, $category, $minimumStock, $costPrice
+        ) {
             $tenantId = Auth::user()->tenant_id;
             
+         
             $item = InventoryItem::firstOrCreate(
                 [
                     'tenant_id' => $tenantId,
@@ -34,17 +40,20 @@ class InventoryService
                     'unit' => $unit,
                     'category' => $category,    
                     'minimum_stock' => $minimumStock,
+                    'cost_price' => $costPrice > 0 ? $costPrice : 0, 
                     'current_stock' => 0,
                     'created_by' => Auth::id(),
                 ]
             );
 
+          
             if ($type === 'in' || $type === 'adjustment') {
                 $item->increment('current_stock', $quantity);
             } else {
                 $item->decrement('current_stock', $quantity);
             }
 
+      
             InventoryTransaction::create([
                 'tenant_id' => $tenantId,
                 'inventory_item_id' => $item->id,
@@ -57,6 +66,8 @@ class InventoryService
                 'remarks' => $remarks,
                 'created_by' => Auth::id(),
             ]);
+
+          
         });
     }
 }

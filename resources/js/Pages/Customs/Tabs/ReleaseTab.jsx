@@ -4,9 +4,9 @@ import { CheckCircle, Save, Info, FileText, X, Upload, Eye } from 'lucide-react'
 import Button from '@/Components/Shared/Button';
 import FormInput from '@/Components/Shared/FormInput';
 
-export default function ReleaseTab({ customsCase }) {
+export default function ReleaseTab({ customsCase, canBeReleased = false }) {
     const release = customsCase.release;
-    
+
     const [formData, setFormData] = useState({
         release_number: release?.release_number ?? '',
         release_date: release?.release_date ? String(release.release_date).slice(0, 10) : new Date().toISOString().split('T')[0],
@@ -18,7 +18,7 @@ export default function ReleaseTab({ customsCase }) {
         release_document: null,
         signature_file: null,
     });
-    
+
     const [errors, setErrors] = useState({});
     const [processing, setProcessing] = useState(false);
 
@@ -47,19 +47,18 @@ export default function ReleaseTab({ customsCase }) {
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        
+
         const payload = new FormData();
-        payload.append('release_number', formData.release_number);
+        payload.append('release_number', formData.release_number || '');
         payload.append('release_date', formData.release_date);
-        payload.append('received_by', formData.received_by);
-        payload.append('received_by_contact', formData.received_by_contact);
-        payload.append('received_by_id_type', formData.received_by_id_type);
-        payload.append('received_by_id_number', formData.received_by_id_number);
-        payload.append('remarks', formData.remarks);
-        
+        payload.append('received_by', formData.received_by || '');
+        payload.append('received_by_contact', formData.received_by_contact || '');
+        payload.append('received_by_id_type', formData.received_by_id_type || '');
+        payload.append('received_by_id_number', formData.received_by_id_number || '');
+        payload.append('remarks', formData.remarks || '');
+
         if (formData.release_document) payload.append('release_document', formData.release_document);
         if (formData.signature_file) payload.append('signature_file', formData.signature_file);
-
 
         const url = route('customs.cases.release.store', customsCase.id);
 
@@ -80,24 +79,35 @@ export default function ReleaseTab({ customsCase }) {
         });
     };
 
-    const canRelease = ['cleared', 'duty_paid', 'released'].includes(customsCase.status);
+  
+    const hasPaidPayment = (customsCase.payments ?? []).some(
+        p => p.payment_status === 'paid'
+    );
 
-    if (!release && !canRelease) {
+    const allowedToRelease =
+        canBeReleased ||
+        hasPaidPayment ||
+        ['cleared', 'duty_paid', 'released'].includes(customsCase.status);
+
+    if (!release && !allowedToRelease) {
         return (
             <div className="text-center py-12 text-gray-500 dark:text-gray-400">
                 <CheckCircle className="w-12 h-12 mx-auto mb-3 opacity-20" />
                 <p className="text-sm">Customs must be cleared or duty paid before release.</p>
-                <p className="text-xs mt-1">Current status: <strong className="capitalize">{customsCase.status?.replace(/_/g, ' ')}</strong></p>
+                <p className="text-xs mt-1">
+                    Current status: <strong className="capitalize">{customsCase.status?.replace(/_/g, ' ')}</strong>
+                </p>
+                <p className="text-xs mt-2 text-amber-600 dark:text-amber-400">
+                    💡 Record a payment with status <strong>"Paid"</strong> first — status will auto-update to <strong>"Duty Paid"</strong>.
+                </p>
             </div>
         );
     }
 
- 
     const FileUploadBox = ({ label, fieldName, existingFileKey, accept = '.pdf,.jpg,.jpeg,.png' }) => (
         <div>
             <label className="block text-sm font-medium mb-1 text-gray-700 dark:text-gray-300">{label}</label>
-            
- 
+
             {existingFileKey && !formData[fieldName] && (
                 <div className="mb-2 p-2 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800">
                     <div className="flex items-center justify-between">
@@ -105,9 +115,9 @@ export default function ReleaseTab({ customsCase }) {
                             <FileText className="w-5 h-5 text-emerald-600 flex-shrink-0" />
                             <span className="text-xs text-gray-700 dark:text-gray-300 truncate">Current file uploaded</span>
                         </div>
-                        <a 
-                            href={`/storage/${existingFileKey}`} 
-                            target="_blank" 
+                        <a
+                            href={`/storage/${existingFileKey}`}
+                            target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-800"
                         >
@@ -117,7 +127,6 @@ export default function ReleaseTab({ customsCase }) {
                 </div>
             )}
 
-           
             <div className="border-2 border-dashed border-gray-300 dark:border-slate-600 rounded-lg p-3 text-center hover:border-blue-400 transition-colors bg-gray-50 dark:bg-slate-800/50">
                 {formData[fieldName] ? (
                     <div className="flex items-center justify-between">
@@ -132,9 +141,9 @@ export default function ReleaseTab({ customsCase }) {
                                 </p>
                             </div>
                         </div>
-                        <button 
-                            type="button" 
-                            onClick={() => setFormData(prev => ({ ...prev, [fieldName]: null }))} 
+                        <button
+                            type="button"
+                            onClick={() => setFormData(prev => ({ ...prev, [fieldName]: null }))}
                             className="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 p-1 rounded flex-shrink-0"
                         >
                             <X className="w-4 h-4" />
@@ -147,9 +156,9 @@ export default function ReleaseTab({ customsCase }) {
                             {existingFileKey ? 'Click to replace file' : 'Click to upload file'}
                         </p>
                         <p className="text-[10px] text-gray-400 mt-0.5">PDF, JPG, PNG (Max 5MB)</p>
-                        <input 
-                            type="file" 
-                            className="hidden" 
+                        <input
+                            type="file"
+                            className="hidden"
                             accept={accept}
                             onChange={(e) => handleFileChange(fieldName, e)}
                         />
@@ -181,85 +190,85 @@ export default function ReleaseTab({ customsCase }) {
 
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput 
-                        label="Release Number" 
-                        name="release_number" 
-                        value={formData.release_number} 
-                        onChange={(v) => setFormData({ ...formData, release_number: v })} 
-                        error={errors.release_number} 
-                        placeholder="e.g., REL-2026-001" 
+                    <FormInput
+                        label="Release Number"
+                        name="release_number"
+                        value={formData.release_number}
+                        onChange={(v) => setFormData({ ...formData, release_number: v })}
+                        error={errors.release_number}
+                        placeholder="e.g., REL-2026-001"
                     />
-                    <FormInput 
-                        label="Release Date" 
-                        name="release_date" 
-                        type="date" 
-                        value={formData.release_date} 
-                        onChange={(v) => setFormData({ ...formData, release_date: v })} 
-                        error={errors.release_date} 
-                        required 
-                    />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput 
-                        label="Received By" 
-                        name="received_by" 
-                        value={formData.received_by} 
-                        onChange={(v) => setFormData({ ...formData, received_by: v })} 
-                        error={errors.received_by} 
-                        placeholder="e.g., Ram Shrestha" 
-                    />
-                    <FormInput 
-                        label="Received By Contact" 
-                        name="received_by_contact" 
-                        value={formData.received_by_contact} 
-                        onChange={(v) => setFormData({ ...formData, received_by_contact: v })} 
-                        error={errors.received_by_contact} 
-                        placeholder="e.g., +977-98XXXXXXXX" 
+                    <FormInput
+                        label="Release Date"
+                        name="release_date"
+                        type="date"
+                        value={formData.release_date}
+                        onChange={(v) => setFormData({ ...formData, release_date: v })}
+                        error={errors.release_date}
+                        required
                     />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormInput 
-                        label="ID Type" 
-                        name="received_by_id_type" 
-                        value={formData.received_by_id_type} 
-                        onChange={(v) => setFormData({ ...formData, received_by_id_type: v })} 
-                        error={errors.received_by_id_type} 
-                        placeholder="e.g., Citizenship, Passport" 
+                    <FormInput
+                        label="Received By"
+                        name="received_by"
+                        value={formData.received_by}
+                        onChange={(v) => setFormData({ ...formData, received_by: v })}
+                        error={errors.received_by}
+                        placeholder="e.g., Ram Shrestha"
                     />
-                    <FormInput 
-                        label="ID Number" 
-                        name="received_by_id_number" 
-                        value={formData.received_by_id_number} 
-                        onChange={(v) => setFormData({ ...formData, received_by_id_number: v })} 
-                        error={errors.received_by_id_number} 
+                    <FormInput
+                        label="Received By Contact"
+                        name="received_by_contact"
+                        value={formData.received_by_contact}
+                        onChange={(v) => setFormData({ ...formData, received_by_contact: v })}
+                        error={errors.received_by_contact}
+                        placeholder="e.g., +977-98XXXXXXXX"
+                    />
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <FormInput
+                        label="ID Type"
+                        name="received_by_id_type"
+                        value={formData.received_by_id_type}
+                        onChange={(v) => setFormData({ ...formData, received_by_id_type: v })}
+                        error={errors.received_by_id_type}
+                        placeholder="e.g., Citizenship, Passport"
+                    />
+                    <FormInput
+                        label="ID Number"
+                        name="received_by_id_number"
+                        value={formData.received_by_id_number}
+                        onChange={(v) => setFormData({ ...formData, received_by_id_number: v })}
+                        error={errors.received_by_id_number}
                         placeholder="e.g., 12-01-78-12345"
                     />
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FileUploadBox 
-                        label="Release Document (Optional)" 
-                        fieldName="release_document" 
-                        existingFileKey={release?.release_document_key} 
+                    <FileUploadBox
+                        label="Release Document (Optional)"
+                        fieldName="release_document"
+                        existingFileKey={release?.release_document_key}
                     />
-                    <FileUploadBox 
-                        label="Signature File (Optional)" 
-                        fieldName="signature_file" 
-                        existingFileKey={release?.signature_file_key} 
+                    <FileUploadBox
+                        label="Signature File (Optional)"
+                        fieldName="signature_file"
+                        existingFileKey={release?.signature_file_key}
                     />
                 </div>
 
-                <FormInput 
-                    label="Remarks" 
-                    name="remarks" 
-                    type="textarea" 
+                <FormInput
+                    label="Remarks"
+                    name="remarks"
+                    type="textarea"
                     rows={3}
-                    value={formData.remarks} 
-                    onChange={(v) => setFormData({ ...formData, remarks: v })} 
-                    error={errors.remarks} 
-                    placeholder="Any special instructions..." 
+                    value={formData.remarks}
+                    onChange={(v) => setFormData({ ...formData, remarks: v })}
+                    error={errors.remarks}
+                    placeholder="Any special instructions..."
                 />
 
                 <div className="flex justify-end pt-4 border-t border-gray-200 dark:border-slate-700">

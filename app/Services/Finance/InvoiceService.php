@@ -14,28 +14,17 @@ use Illuminate\Support\Facades\{Auth, DB};
 class InvoiceService extends BaseService
 {
     protected array $searchable = ['invoice_number'];
+    protected array $filterable = ['status', 'customer_id', 'branch_id'];
+    protected array $relations = ['customer', 'branch', 'currency', 'job', 'paymentTerm', 'items.chargeCode', 'items.inventoryItem', 'items.tax'];
 
-    protected array $filterable = [
-        'status',
-        'customer_id',
-        'branch_id',
-    ];
+    public function __construct(
+        protected InvoiceItemService $itemService,
+        protected \App\Services\Inventory\InventoryDeductionService $inventoryService,
+        protected \App\Services\Jobs\JobRevenueService $jobRevenueService,
+        protected InvoiceJournalService $journalService
+    ) {}
 
-    protected array $relations = [
-        'customer',
-        'branch',
-        'currency',
-        'job',
-        'paymentTerm',
-        'items.chargeCode',
-        'items.inventoryItem',
-        'items.tax',
-    ];
-
-    protected function model(): string
-    {
-        return Invoice::class;
-    }
+    protected function model(): string { return Invoice::class; }
 
     public function create(array $data): \Illuminate\Database\Eloquent\Model
     {
@@ -43,259 +32,86 @@ class InvoiceService extends BaseService
             $items = $data['items'] ?? [];
             unset($data['items']);
 
-            $data['invoice_number'] = $data['invoice_number']
-                ?: (new Invoice())->generateNumber('invoice_number');
-
+            $data['invoice_number'] = $data['invoice_number'] ?: (new Invoice())->generateNumber('invoice_number');
             $data['tenant_id'] = Auth::user()->tenant_id;
             $data['created_by'] = Auth::id();
 
-            $data = array_merge(
-                $data,
-                $this->calculateTotals($items)
-            );
+            $totals = $this->itemService->calculateTotals($items);
+            $data = array_merge($data, $totals);
+            $data['balance_amount'] = $data['total_amount'];
 
             $invoice = parent::create($data);
 
             foreach ($items as $index => $item) {
-                $invoice->items()->create(
-                    $this->prepareItem($item, $index)
-                );
+                $preparedItem = $this->itemService->prepare($item, $index, $invoice->id);
+                $invoice->items()->create($preparedItem);
+                $this->inventoryService->deductIfApplicable($preparedItem, $invoice);
             }
 
-            return $invoice->load([
-                'items.chargeCode',
-                'items.inventoryItem',
-                'items.tax',
-                'customer',
-                'currency',
-            ]);
+            $this->jobRevenueService->recordIfApplicable($invoice, $totals, $data);
+            $this->journalService->createForInvoice($invoice, $items, $totals);
+
+            return $invoice->load(['items.chargeCode', 'items.inventoryItem', 'items.tax', 'customer', 'currency', 'job']);
         });
     }
 
-    public function update(
-        $model,
-        array $data
-    ): \Illuminate\Database\Eloquent\Model {
+    public function update($model, array $data): \Illuminate\Database\Eloquent\Model 
+    {
         return DB::transaction(function () use ($model, $data) {
+            $oldStatus = $model->status;
             $hasItems = array_key_exists('items', $data);
             $items = $data['items'] ?? [];
-
             unset($data['items']);
-
             $data['updated_by'] = Auth::id();
 
+            $totals = $hasItems ? $this->itemService->calculateTotals($items) : [
+                'total_amount' => $model->total_amount, 'subtotal' => $model->subtotal,
+                'tax_amount' => $model->tax_amount, 'discount_amount' => $model->discount_amount,
+            ];
+            
             if ($hasItems) {
-                $data = array_merge(
-                    $data,
-                    $this->calculateTotals($items)
-                );
+                $data = array_merge($data, $totals);
+                $data['balance_amount'] = max(0, $data['total_amount'] - ($model->paid_amount ?? 0));
             }
 
             $model->update($data);
 
             if ($hasItems) {
                 $model->items()->delete();
-
                 foreach ($items as $index => $item) {
-                    $model->items()->create(
-                        $this->prepareItem($item, $index)
-                    );
+                    $model->items()->create($this->itemService->prepare($item, $index, $model->id));
                 }
             }
 
-            return $model->load([
-                'items.chargeCode',
-                'items.inventoryItem',
-                'items.tax',
-                'customer',
-                'currency',
-            ]);
+            $newStatus = $data['status'] ?? $oldStatus;
+
+            if ($oldStatus === 'draft' && in_array($newStatus, ['sent', 'partial', 'paid', 'overdue'])) {
+                $this->journalService->createForInvoice($model, $hasItems ? $items : $model->items->toArray(), $totals);
+            } elseif ($model->journal_entry_id && $hasItems) {
+                $existingJe = \App\Models\Finance\JournalEntry::find($model->journal_entry_id);
+                if ($existingJe && $existingJe->status === 'draft') {
+                    $existingJe->lines()->delete();
+                    $existingJe->delete();
+                    $this->journalService->createForInvoice($model, $items, $totals);
+                }
+            }
+
+            return $model->load(['items.chargeCode', 'items.inventoryItem', 'items.tax', 'customer', 'currency', 'job', 'journalEntry']);
         });
-    }
-
-   
-    private function prepareItem(array $item, int $index): array
-    {
-        $type = $item['item_type'] ?? 'charge';
-
-        $quantity = max(0, (float) ($item['quantity'] ?? 0));
-        $unitPrice = max(0, (float) ($item['unit_price'] ?? 0));
-        $discount = max(0, (float) ($item['discount'] ?? 0));
-        $taxRate = max(0, (float) ($item['tax_rate'] ?? 0));
-
-        $lineAmount = $quantity * $unitPrice;
-        $taxableAmount = max(0, $lineAmount - $discount);
-        $taxAmount = $taxableAmount * ($taxRate / 100);
-
-        $chargeCodeId = $type === 'charge'
-            ? ($item['charge_code_id'] ?? null)
-            : null;
-
-        $inventoryItemId = $type === 'inventory'
-            ? ($item['inventory_item_id'] ?? null)
-            : null;
-
-        return [
-            'tenant_id' => Auth::user()->tenant_id,
-            'created_by' => Auth::id(),
-
-            'charge_code_id' => $chargeCodeId ?: null,
-            'inventory_item_id' => $inventoryItemId ?: null,
-
-            'item_name' => $item['item_name'] ?? '',
-            'description' => $item['description'] ?? '',
-            'quantity' => $quantity,
-            'unit' => $item['unit'] ?? 'job',
-            'unit_price' => $unitPrice,
-            'discount' => $discount,
-
-            'tax_id' => $item['tax_id'] ?: null,
-            'tax_rate' => $taxRate,
-            'tax_amount' => $taxAmount,
-            'total' => $taxableAmount + $taxAmount,
-
-            'sort_order' => $index,
-        ];
-    }
-
-    private function calculateTotals(array $items): array
-    {
-        $subtotal = 0;
-        $discountAmount = 0;
-        $taxAmount = 0;
-
-        foreach ($items as $item) {
-            $quantity = max(0, (float) ($item['quantity'] ?? 0));
-            $unitPrice = max(0, (float) ($item['unit_price'] ?? 0));
-            $discount = max(0, (float) ($item['discount'] ?? 0));
-            $taxRate = max(0, (float) ($item['tax_rate'] ?? 0));
-
-            $lineAmount = $quantity * $unitPrice;
-            $taxableAmount = max(0, $lineAmount - $discount);
-
-            $subtotal += $lineAmount;
-            $discountAmount += $discount;
-            $taxAmount += $taxableAmount * ($taxRate / 100);
-        }
-
-        return [
-            'subtotal' => $subtotal,
-            'discount_amount' => $discountAmount,
-            'tax_amount' => $taxAmount,
-            'total_amount' => $subtotal - $discountAmount + $taxAmount,
-        ];
     }
 
     public function getDropdownData(): array
     {
         $tenantId = Auth::user()->tenant_id;
-
         return [
-            'customers' => Customer::active()
-                ->select('id', 'company_name', 'contact_person')
-                ->get()
-                ->map(fn ($customer) => [
-                    'value' => (string) $customer->id,
-                    'label' => $customer->company_name
-                        ?? $customer->contact_person,
-                ])
-                ->values(),
-
-            'branches' => Branch::active()
-                ->select('id', 'branch_name')
-                ->get()
-                ->map(fn ($branch) => [
-                    'value' => (string) $branch->id,
-                    'label' => $branch->branch_name,
-                ])
-                ->values(),
-
-            'currencies' => Currency::active()
-                ->select('id', 'code', 'name')
-                ->get()
-                ->map(fn ($currency) => [
-                    'value' => (string) $currency->id,
-                    'label' => "{$currency->code} - {$currency->name}",
-                ])
-                ->values(),
-
-            'jobs' => Job::active()
-                ->select('id', 'job_number')
-                ->get()
-                ->map(fn ($job) => [
-                    'value' => (string) $job->id,
-                    'label' => $job->job_number,
-                ])
-                ->values(),
-
-            'paymentTerms' => PaymentTerm::active()
-                ->select('id', 'name')
-                ->get()
-                ->map(fn ($term) => [
-                    'value' => (string) $term->id,
-                    'label' => $term->name,
-                ])
-                ->values(),
-
-            // Service / Charge Code options
-            'chargeCodes' => ChargeCode::active()
-                ->where('tenant_id', $tenantId)
-                ->select(
-                    'id',
-                    'charge_code',
-                    'charge_name',
-                    'default_price'
-                )
-                ->orderBy('charge_name')
-                ->get()
-                ->map(fn ($charge) => [
-                    'id' => (string) $charge->id,
-                    'charge_code' => $charge->charge_code,
-                    'charge_name' => $charge->charge_name,
-                    'default_price' => (float) $charge->default_price,
-                    'unit' => 'job',
-                    'type' => 'charge',
-                ])
-                ->values(),
-
-         
-            'inventoryItems' => InventoryItem::query()
-                ->where('tenant_id', $tenantId)
-                ->where('is_active', true)
-                ->select(
-                    'id',
-                    'item_code',
-                    'item_name',
-                    'unit',
-                    'cost_price',
-                    'current_stock'
-                )
-                ->orderBy('item_name')
-                ->get()
-                ->map(fn ($item) => [
-                    'id' => (string) $item->id,
-                    'item_code' => $item->item_code,
-                    'item_name' => $item->item_name,
-                    'unit' => $item->unit,
-                    'default_price' => (float) $item->cost_price,
-                    'current_stock' => (float) $item->current_stock,
-                    'type' => 'inventory',
-                ])
-                ->values(),
-
-            'taxRates' => TaxRate::query()
-                ->where('tenant_id', $tenantId)
-                ->active()
-                ->select('id', 'tax_name', 'tax_code', 'rate')
-                ->orderBy('tax_name')
-                ->get()
-                ->map(fn ($tax) => [
-                    'id' => (string) $tax->id,
-                    'tax_name' => $tax->tax_name,
-                    'tax_code' => $tax->tax_code,
-                    'rate' => (float) $tax->rate,
-                ])
-                ->values(),
+            'customers' => Customer::active()->select('id', 'company_name', 'contact_person')->get()->map(fn ($c) => ['value' => (string) $c->id, 'label' => $c->company_name ?? $c->contact_person])->values(),
+            'branches' => Branch::active()->select('id', 'branch_name')->get()->map(fn ($b) => ['value' => (string) $b->id, 'label' => $b->branch_name])->values(),
+            'currencies' => Currency::active()->select('id', 'code', 'name')->get()->map(fn ($c) => ['value' => (string) $c->id, 'label' => "{$c->code} - {$c->name}"])->values(),
+            'jobs' => Job::active()->select('id', 'job_number')->get()->map(fn ($j) => ['value' => (string) $j->id, 'label' => $j->job_number])->values(),
+            'paymentTerms' => PaymentTerm::active()->select('id', 'name')->get()->map(fn ($t) => ['value' => (string) $t->id, 'label' => $t->name])->values(),
+            'chargeCodes' => ChargeCode::active()->where('tenant_id', $tenantId)->select('id', 'charge_code', 'charge_name', 'default_price')->orderBy('charge_name')->get()->map(fn ($c) => ['id' => (string) $c->id, 'charge_code' => $c->charge_code, 'charge_name' => $c->charge_name, 'default_price' => (float) $c->default_price, 'unit' => 'job', 'type' => 'charge'])->values(),
+            'inventoryItems' => InventoryItem::query()->where('tenant_id', $tenantId)->where('is_active', true)->select('id', 'item_code', 'item_name', 'unit', 'cost_price', 'current_stock')->orderBy('item_name')->get()->map(fn ($i) => ['id' => (string) $i->id, 'item_code' => $i->item_code, 'item_name' => $i->item_name, 'unit' => $i->unit, 'default_price' => (float) $i->cost_price, 'current_stock' => (float) $i->current_stock, 'type' => 'inventory'])->values(),
+            'taxRates' => TaxRate::query()->where('tenant_id', $tenantId)->active()->select('id', 'tax_name', 'tax_code', 'rate')->orderBy('tax_name')->get()->map(fn ($t) => ['id' => (string) $t->id, 'tax_name' => $t->tax_name, 'tax_code' => $t->tax_code, 'rate' => (float) $t->rate])->values(),
         ];
     }
 }

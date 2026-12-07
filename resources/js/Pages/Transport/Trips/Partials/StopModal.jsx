@@ -70,9 +70,12 @@ export default function StopModal({ isOpen, onClose, trip, locations = [] }) {
                     <FormInput label="Sequence" name="sequence" type="number" value={formData.sequence} onChange={(v) => setFormData({ ...formData, sequence: v })} error={errors.sequence} required />
                     <FormInput label="Stop Type" name="stop_type" type="select" value={formData.stop_type} onChange={(v) => setFormData({ ...formData, stop_type: v })} error={errors.stop_type} options={STOP_TYPES} required />
                 </div>
+              
 
+               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormInput label="Location Name" name="location_name" value={formData.location_name} onChange={(v) => setFormData({ ...formData, location_name: v })} error={errors.location_name} required placeholder="e.g., Kathmandu Warehouse" />
                 <FormInput label="Address" name="address" value={formData.address} onChange={(v) => setFormData({ ...formData, address: v })} error={errors.address} placeholder="Detailed address" />
+               </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormInput label="Planned Arrival" name="planned_arrival" type="datetime-local" value={formData.planned_arrival} onChange={(v) => setFormData({ ...formData, planned_arrival: v })} error={errors.planned_arrival} />
@@ -81,7 +84,7 @@ export default function StopModal({ isOpen, onClose, trip, locations = [] }) {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormInput label="Status" name="status" type="select" value={formData.status} onChange={(v) => setFormData({ ...formData, status: v })} error={errors.status} options={STOP_STATUSES} required />
-                    <FormInput label="Remarks" name="remarks" type="textarea" rows={2} value={formData.remarks} onChange={(v) => setFormData({ ...formData, remarks: v })} error={errors.remarks} />
+                    <FormInput label="Remarks" name="remarks" type="text" value={formData.remarks} onChange={(v) => setFormData({ ...formData, remarks: v })} error={errors.remarks} />
                 </div>
 
                 <div className="flex justify-end gap-2 pt-4 border-t border-gray-200 dark:border-slate-700">

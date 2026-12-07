@@ -10,7 +10,10 @@ use App\Http\Controllers\HR\{
     LeaveRequestController,
     HolidayController,
     AttendanceController,
-    WorkingHourController
+    WorkingHourController,
+    PayrollController,
+    EmployeeLoanController,
+    EmployeeReimbursementController
 };
 
 Route::prefix('hr')->name('hr.')->group(function () {
@@ -46,4 +49,30 @@ Route::prefix('hr')->name('hr.')->group(function () {
     Route::post('attendances/check-out', [AttendanceController::class, 'checkOut'])->name('attendances.check-out');
 
     Route::resource('working-hours', WorkingHourController::class)->only(['index', 'update']);
+
+
+
+
+    // ── Payroll ─────────────────────────────────────
+    Route::resource('payrolls', PayrollController::class);
+    Route::post('payrolls/{payroll}/process', [PayrollController::class, 'process'])
+        ->name('payrolls.process');
+    Route::post('payrolls/{payroll}/mark-paid', [PayrollController::class, 'markPaid'])
+        ->name('payrolls.mark-paid');
+
+    Route::post('payrolls/{payroll}/items/{item}/mark-paid', [PayrollController::class, 'markItemPaid'])
+    ->name('payrolls.items.mark-paid');
+
+    // ── Employee Loans ──────────────────────────────
+    Route::resource('employee-loans', EmployeeLoanController::class);
+    Route::post('employee-loans/installments/{installment}/mark-paid', [EmployeeLoanController::class, 'markInstallmentPaid'])
+    ->name('employee-loans.installments.mark-paid');
+
+    // ── Reimbursements ──────────────────────────────
+    Route::resource('reimbursements', EmployeeReimbursementController::class);
+    Route::post('reimbursements/{reimbursement}/approve', [EmployeeReimbursementController::class, 'approve'])
+        ->name('reimbursements.approve');
+    Route::post('reimbursements/{reimbursement}/reject', [EmployeeReimbursementController::class, 'reject'])
+        ->name('reimbursements.reject');
+
 });

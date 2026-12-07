@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { router } from '@inertiajs/react';
-import { Plus, Trash2, Wallet, CheckCircle } from 'lucide-react';
+import { Plus, Trash2, Wallet, CheckCircle, Pencil } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import CostModal from '../Partials/CostModal';
 import { formatDisplayDate, formatCurrency } from '@/Utils/date';
@@ -8,7 +8,8 @@ import { COST_STATUS_COLORS } from '@/constants/options';
 
 export default function CostsTab({ shipment, suppliers = [], currencies = [] }) {
     const [modalOpen, setModalOpen] = useState(false);
-    
+    const [editingCost, setEditingCost] = useState(null);
+
     const costs = shipment.freight_costs ?? shipment.freightCosts ?? [];
     const total = costs.reduce((sum, c) => sum + Number(c.base_amount || c.amount || 0), 0);
     const currencyCode = shipment.currency?.code || 'USD';
@@ -22,11 +23,23 @@ export default function CostsTab({ shipment, suppliers = [], currencies = [] }) 
     const handleApprove = (id) => {
         if (confirm('Approve this cost?')) {
             router.post(
-                route('shipment.costs.approve', { shipment: shipment.id, cost: id }), 
-                {}, 
+                route('shipment.costs.approve', { shipment: shipment.id, cost: id }),
+                {},
                 { preserveScroll: true }
             );
         }
+    };
+
+
+    const handleEdit = (cost) => {
+        setEditingCost(cost);
+        setModalOpen(true);
+    };
+
+
+    const handleCloseModal = () => {
+        setModalOpen(false);
+        setEditingCost(null);
     };
 
     return (
@@ -40,7 +53,7 @@ export default function CostsTab({ shipment, suppliers = [], currencies = [] }) 
                         </span>
                     </p>
                 </div>
-                <Button size="sm" onClick={() => setModalOpen(true)}>
+                <Button size="sm" onClick={() => { setEditingCost(null); setModalOpen(true); }}>
                     <Plus className="w-4 h-4 mr-1.5" /> Add Cost
                 </Button>
             </div>
@@ -97,16 +110,24 @@ export default function CostsTab({ shipment, suppliers = [], currencies = [] }) 
                                     <td className="table-td text-right">
                                         <div className="flex items-center justify-end gap-1">
                                             {c.status === 'pending' && (
-                                                <button 
-                                                    onClick={() => handleApprove(c.id)} 
+                                                <button
+                                                    onClick={() => handleApprove(c.id)}
                                                     className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-900/20 rounded border border-emerald-200 dark:border-emerald-800"
                                                     title="Approve"
                                                 >
                                                     <CheckCircle className="w-3.5 h-3.5" />
                                                 </button>
                                             )}
-                                            <button 
-                                                onClick={() => handleDelete(c.id)} 
+                                            {/* ✅ Edit button */}
+                                            <button
+                                                onClick={() => handleEdit(c)}
+                                                className="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded border border-blue-200 dark:border-blue-800"
+                                                title="Edit cost"
+                                            >
+                                                <Pencil className="w-3.5 h-3.5" />
+                                            </button>
+                                            <button
+                                                onClick={() => handleDelete(c.id)}
                                                 className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-200 dark:border-red-800"
                                                 title="Delete"
                                             >
@@ -127,12 +148,14 @@ export default function CostsTab({ shipment, suppliers = [], currencies = [] }) 
                 </div>
             )}
 
-            <CostModal 
-                isOpen={modalOpen} 
-                onClose={() => setModalOpen(false)} 
-                shipment={shipment} 
-                suppliers={suppliers} 
-                currencies={currencies} 
+       
+            <CostModal
+                isOpen={modalOpen}
+                onClose={handleCloseModal}
+                shipment={shipment}
+                suppliers={suppliers}
+                currencies={currencies}
+                cost={editingCost}
             />
         </div>
     );

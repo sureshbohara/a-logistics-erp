@@ -3,7 +3,7 @@ import { router } from '@inertiajs/react';
 import { Plus, Trash2, Calendar } from 'lucide-react';
 import Button from '@/Components/Shared/Button';
 import BookingModal from '../Partials/BookingModal';
-import { formatDisplayDate } from '@/Utils/date'; 
+import { formatDisplayDate } from '@/Utils/date';
 
 const STATUS_STYLES = {
     pending:   'bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300',
@@ -11,7 +11,6 @@ const STATUS_STYLES = {
     cancelled: 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300',
     completed: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300',
 };
-
 
 export default function BookingsTab({ shipment, suppliers = [], locations = [] }) {
     const [modalOpen, setModalOpen] = useState(false);
@@ -48,12 +47,16 @@ export default function BookingsTab({ shipment, suppliers = [], locations = [] }
                                                 {b.booking_status}
                                             </span>
                                         </div>
-                                        {b.carrier && <p className="text-xs text-gray-500 mt-1">Carrier: <span className="font-medium">{b.carrier.company_name}</span></p>}
-                                        
+                                        {b.carrier && (
+                                            <p className="text-xs text-gray-500 mt-1">
+                                                Carrier: <span className="font-medium">{b.carrier.company_name}</span>
+                                            </p>
+                                        )}
+
                                         {b.booking_date && <p className="text-xs text-gray-500">Booked: {formatDisplayDate(b.booking_date)}</p>}
                                         {b.departure_date && <p className="text-xs text-gray-500">Departure: {formatDisplayDate(b.departure_date)}</p>}
                                         {b.arrival_date && <p className="text-xs text-gray-500">Arrival: {formatDisplayDate(b.arrival_date)}</p>}
-                                        
+
                                         {b.origin_port && b.destination_port && (
                                             <p className="text-xs text-gray-500 mt-1 font-medium">
                                                 {b.origin_port} → {b.destination_port}
@@ -61,7 +64,10 @@ export default function BookingsTab({ shipment, suppliers = [], locations = [] }
                                         )}
                                     </div>
                                 </div>
-                                <button onClick={() => handleDelete(b.id)} className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-200 dark:border-red-800">
+                                <button
+                                    onClick={() => handleDelete(b.id)}
+                                    className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded border border-red-200 dark:border-red-800"
+                                >
                                     <Trash2 className="w-3.5 h-3.5" />
                                 </button>
                             </div>
@@ -75,13 +81,13 @@ export default function BookingsTab({ shipment, suppliers = [], locations = [] }
                 </div>
             )}
 
-        
-            <BookingModal 
-                isOpen={modalOpen} 
-                onClose={() => setModalOpen(false)} 
-                shipment={shipment} 
-                suppliers={suppliers} 
-                locations={locations} 
+      
+            <BookingModal
+                isOpen={modalOpen}
+                onClose={() => setModalOpen(false)}
+                shipment={shipment}
+                suppliers={suppliers}
+                locations={locations}
             />
         </div>
     );

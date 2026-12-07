@@ -120,17 +120,17 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                 </div>
 
 
-                {/* Form */}
+       
                 <form onSubmit={submit}>
 
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-                        {/* LEFT SIDE - VEHICLE INFORMATION */}
+
                         <div className="lg:col-span-2">
 
                             <div className="card p-6 space-y-7">
 
-                                {/* Basic Information */}
+        
                                 <div>
 
                                     <h2 className="text-lg font-semibold mb-5 flex items-center gap-2 text-gray-900 dark:text-white">
@@ -144,7 +144,7 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
                                         <FormInput
-                                            label="Vehicle Number *"
+                                            label="Vehicle Number"
                                             name="vehicle_number"
                                             value={data.vehicle_number}
                                             onChange={v => setData('vehicle_number', v.toUpperCase())}
@@ -154,7 +154,7 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                                         />
 
                                         <FormInput
-                                            label="Branch *"
+                                            label="Branch"
                                             name="branch_id"
                                             type="select"
                                             value={data.branch_id}
@@ -166,7 +166,7 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                                         />
 
                                         <FormInput
-                                            label="Vehicle Type *"
+                                            label="Vehicle Type"
                                             name="vehicle_type"
                                             type="select"
                                             value={data.vehicle_type}
@@ -217,7 +217,7 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                                         />
 
                                         <FormInput
-                                            label="Ownership Type *"
+                                            label="Ownership Type"
                                             name="ownership_type"
                                             type="select"
                                             value={data.ownership_type}
@@ -233,11 +233,11 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                                 </div>
 
 
-                                {/* Divider */}
+                         
                                 <div className="border-t border-gray-200 dark:border-slate-700" />
 
 
-                                {/* Capacity & Technical */}
+               
                                 <div>
 
                                     <h2 className="text-lg font-semibold mb-5 flex items-center gap-2 text-gray-900 dark:text-white">
@@ -295,11 +295,11 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                                 </div>
 
 
-                                {/* Divider */}
+                              
                                 <div className="border-t border-gray-200 dark:border-slate-700" />
 
 
-                                {/* Documents & Expiry */}
+                         
                                 <div>
 
                                     <h2 className="text-lg font-semibold mb-5 flex items-center gap-2 text-gray-900 dark:text-white">
@@ -357,7 +357,7 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                                 </div>
 
 
-                                {/* Owner Details - Conditional */}
+                     
                                 {data.ownership_type !== 'owned' && (
 
                                     <>
@@ -405,7 +405,7 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                         </div>
 
 
-                        {/* RIGHT SIDE - STATUS & REMARKS */}
+          
                         <div className="lg:col-span-1">
 
                             <div className="card p-6 lg:sticky lg:top-24 space-y-4">
@@ -415,7 +415,7 @@ export default function VehicleForm({ vehicle, branches = [] }) {
                                 </h2>
 
                                 <FormInput
-                                    label="Status *"
+                                    label="Status"
                                     name="status"
                                     type="select"
                                     value={data.status}
