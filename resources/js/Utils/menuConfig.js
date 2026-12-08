@@ -6,11 +6,10 @@ import {
   ClipboardCheck, History, FolderTree, BriefcaseMedical, UserCog, Shield, FileCheck,
   Package, FileMinus, Store, Target, Container, Car, ScrollText, FileInput,
   CalendarDays, Timer, Database, Globe, Warehouse, ShoppingBag, CheckCircle,
-  Wallet2, HandCoins, TrendingUp, ReceiptText,Fingerprint,BarChart3,
+  Wallet2, HandCoins, TrendingUp, ReceiptText, Fingerprint, BarChart3, BookOpen, Scale,
 } from 'lucide-react';
 
 export const menuItems = [
-  // 0. Dashboard
   {
     name: 'Dashboard',
     href: 'dashboard',
@@ -18,7 +17,6 @@ export const menuItems = [
     permission: 'view_dashboard',
   },
 
-  // 1. CRM
   {
     name: 'CRM',
     icon: Handshake,
@@ -32,7 +30,6 @@ export const menuItems = [
     ],
   },
 
-  // 2. Operations
   {
     name: 'Operations',
     icon: Container,
@@ -48,7 +45,6 @@ export const menuItems = [
     ],
   },
 
-  // 3. Procurement
   {
     name: 'Procurement',
     icon: ShoppingCart,
@@ -62,18 +58,18 @@ export const menuItems = [
     ],
   },
 
-  // 4. Inventory
   {
     name: 'Inventory',
     icon: Warehouse,
     permission: 'view_inventory',
     children: [
       { name: 'Stock Overview', href: 'inventory.index', icon: Package, permission: 'view_inventory' },
-      { name: 'Warehouses', href: '#', icon: Building2, permission: 'view_warehouses', comingSoon: true },
+      { name: 'Warehouses', href: 'inventory.warehouses.index', icon: Building2, permission: 'view_warehouses' },
+      { name: 'Material Issues', href: 'inventory.material-issues.index', icon: Package, permission: 'view_material_issues' },
+      { name: 'Stock Transfers', href: 'inventory.stock-transfers.index', icon: ArrowLeftRight, permission: 'view_stock_transfers' },
     ],
   },
 
-  // 5. Finance & Accounting
   {
     name: 'Finance',
     icon: DollarSign,
@@ -90,7 +86,6 @@ export const menuItems = [
     ],
   },
 
-  // 6. Organization & HR (UPDATED)
   {
     name: 'Organization & HR',
     icon: Building2,
@@ -99,26 +94,18 @@ export const menuItems = [
       { name: 'Branches', href: 'organization.branches.index', icon: MapPin, permission: 'view_branches' },
       { name: 'Departments', href: 'organization.departments.index', icon: Layers, permission: 'view_departments' },
       { name: 'Employees', href: 'organization.employees.index', icon: Users, permission: 'view_employees' },
-
-      // ── Attendance & Leave ─────────────────────────────
       { name: 'Attendance', href: 'hr.attendances.index', icon: Clock, permission: 'view_attendance' },
       { name: 'Leave Management', href: 'hr.leave-requests.index', icon: CalendarDays, permission: 'view_leaves' },
       { name: 'Biometric Devices', href: 'biometric.index', icon: Fingerprint, permission: 'view_biometric' },
-
-      // ── Payroll & Salaries (NEW) ───────────────────────
       { name: 'Salary Components', href: 'hr.salary-components.index', icon: Wallet2, permission: 'view_salary_components' },
       { name: 'Employee Salaries', href: 'hr.employee-salaries.index', icon: Banknote, permission: 'view_salaries' },
       { name: 'Payroll', href: 'hr.payrolls.index', icon: TrendingUp, permission: 'view_payroll' },
       { name: 'Employee Loans', href: 'hr.employee-loans.index', icon: HandCoins, permission: 'view_employee_loans' },
       { name: 'Reimbursements', href: 'hr.reimbursements.index', icon: ReceiptText, permission: 'view_reimbursements' },
-
-      // ── Employee Bank Details ─────────────────────────
       { name: 'Bank Details', href: 'hr.employee-bank-details.index', icon: Landmark, permission: 'view_employee_bank_details' },
-      
     ],
   },
 
-  // 7. Master Data
   {
     name: 'Master Data',
     icon: Database,
@@ -130,11 +117,10 @@ export const menuItems = [
       { name: 'Charge Codes', href: 'master.charge-codes.index', icon: Hash, permission: 'view_charge_codes' },
       { name: 'Tax Rates', href: 'master.tax-rates.index', icon: Percent, permission: 'view_tax_rates' },
       { name: 'Payment Terms', href: 'master.payment-terms.index', icon: Timer, permission: 'view_payment_terms' },
+      { name: 'Number Sequences', href: 'master.number-sequences.index', icon: TrendingUp, permission: 'view_number_sequences' },
     ],
   },
 
-
-  // 8. Reports
   {
     name: 'Reports',
     icon: BarChart3,
@@ -149,10 +135,14 @@ export const menuItems = [
       { name: 'Attendance Summary', href: 'reports.attendance-summary.index', icon: Clock, permission: 'view_attendance_summary' },
       { name: 'AP Aging', href: 'reports.payable-aging.index', icon: Receipt, permission: 'view_payable_aging' },
       { name: 'Vehicle Utilization', href: 'reports.vehicle-utilization.index', icon: Truck, permission: 'view_vehicle_utilization' },
+      { name: 'General Ledger', href: 'reports.general-ledger.index', icon: BookOpen, permission: 'view_general_ledger' },
+      { name: 'Trial Balance', href: 'reports.trial-balance.index', icon: Scale, permission: 'view_trial_balance' },
+      { name: 'VAT Summary', href: 'reports.vat-summary.index', icon: Receipt, permission: 'view_vat_summary' },
+      { name: 'Balance Sheet', href: 'reports.balance-sheet.index', icon: Scale, permission: 'view_balance_sheet' },
+      { name: 'Customer Statement', href: 'reports.customer-statement.index', icon: FileText, permission: 'view_customer_statement' },
     ],
   },
 
-  // 8. Approvals
   {
     name: 'Approvals',
     icon: ClipboardCheck,
@@ -164,7 +154,6 @@ export const menuItems = [
     ],
   },
 
-  // 9. System & Settings
   {
     name: 'System',
     icon: Settings,

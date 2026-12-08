@@ -8,7 +8,7 @@ use App\Models\Procurement\PurchaseOrder;
 use App\Services\Procurement\PurchaseOrderService;
 use App\Services\Approval\ApprovalService;
 use Illuminate\Http\Request;
-
+use Barryvdh\DomPDF\Facade\Pdf;
 class PurchaseOrderController extends Controller
 {
     public function __construct(
@@ -93,4 +93,48 @@ class PurchaseOrderController extends Controller
         $this->service->send($purchaseOrder);
         return back()->with('success', 'PO sent to supplier successfully.');
     }
+
+
+
+    public function downloadPdf(PurchaseOrder $purchaseOrder){
+        $purchaseOrder->load(['supplier', 'branch', 'currency', 'items']);
+        $company = [
+            'name' => $purchaseOrder->tenant->name ?? 'Your Company',
+            'address' => $purchaseOrder->tenant->address ?? '',
+            'pan_number' => $purchaseOrder->tenant->pan_number ?? '',
+            'vat_number' => $purchaseOrder->tenant->vat_number ?? '',
+            'phone' => $purchaseOrder->tenant->phone ?? '',
+            'email' => $purchaseOrder->tenant->email ?? '',
+        ];
+
+        $pdf = Pdf::loadView('pdf.purchase-order', [
+            'po' => $purchaseOrder,
+            'company' => $company,
+        ]);
+
+        $pdf->setPaper('a4', 'portrait');
+        return $pdf->download('PO-' . $purchaseOrder->po_number . '.pdf');
+    }
+
+    public function previewPdf(PurchaseOrder $purchaseOrder){
+        $purchaseOrder->load(['supplier', 'branch', 'currency', 'items']);
+        
+        $company = [
+            'name' => $purchaseOrder->tenant->name ?? 'Your Company',
+            'address' => $purchaseOrder->tenant->address ?? '',
+            'pan_number' => $purchaseOrder->tenant->pan_number ?? '',
+            'vat_number' => $purchaseOrder->tenant->vat_number ?? '',
+            'phone' => $purchaseOrder->tenant->phone ?? '',
+            'email' => $purchaseOrder->tenant->email ?? '',
+        ];
+
+        $pdf = Pdf::loadView('pdf.purchase-order', [
+            'po' => $purchaseOrder,
+            'company' => $company,
+        ]);
+
+        $pdf->setPaper('a4', 'portrait');
+        return $pdf->stream('PO-' . $purchaseOrder->po_number . '.pdf');
+    }
+
 }

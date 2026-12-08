@@ -8,14 +8,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\{BelongsTo, HasMany};
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-
 use App\Traits\{
     HasUuidRouteKey,
     HasTenantAndAudit,
     HasNumbering,
     HasDocumentUpload, 
     HasStatusHistory, 
-    Filterable
+    Filterable,
 };
 
 use App\Models\Auth\Tenant;
@@ -50,6 +49,18 @@ class Trip extends Model
     ];
 
     protected function getSequenceDocumentType(): string { return 'trip'; }
+
+
+    protected function statusHistoryModel(): string
+    {
+        return \App\Models\Transport\TripStatusHistory::class;
+    }
+
+    protected function statusHistoryForeignKey(): string
+    {
+        return 'trip_id';
+    }
+
 
     public function tenant(): BelongsTo { return $this->belongsTo(Tenant::class); }
     public function branch(): BelongsTo { return $this->belongsTo(Branch::class); }

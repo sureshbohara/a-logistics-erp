@@ -8,12 +8,14 @@ import {
 } from 'lucide-react';
 import AppLayout from '@/Components/Layouts/AppLayout';
 
-const formatCurrency = (amount) => {
+import { formatCurrency, formatRelativeTime } from '@/Utils/date';
+
+const formatCompactCurrency = (amount) => {
     if (amount === null || amount === undefined) return 'NPR 0';
     const num = parseFloat(amount);
     if (num >= 1000000) return `NPR ${(num / 1000000).toFixed(1)}M`;
     if (num >= 1000) return `NPR ${(num / 1000).toFixed(0)}k`;
-    return `NPR ${num.toLocaleString()}`;
+    return formatCurrency(num, 'NPR', 0); 
 };
 
 export default function Dashboard({ stats, financials, alerts, jobStats, recentActivities, chartData, topActiveJobs }) {
@@ -29,7 +31,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
         },
         { 
             name: 'Monthly Revenue', 
-            value: formatCurrency(stats?.monthly_revenue), 
+            value: formatCompactCurrency(stats?.monthly_revenue), 
             subtitle: 'This month', 
             icon: DollarSign, 
             color: 'from-emerald-500 to-emerald-600', 
@@ -37,8 +39,8 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
         },
         { 
             name: 'Net Profit', 
-            value: formatCurrency(stats?.monthly_net_profit), 
-            subtitle: `Exp: ${formatCurrency(stats?.monthly_expenses)}`, 
+            value: formatCompactCurrency(stats?.monthly_net_profit), 
+            subtitle: `Exp: ${formatCompactCurrency(stats?.monthly_expenses)}`, 
             icon: TrendingUp, 
             color: (stats?.monthly_net_profit || 0) >= 0 ? 'from-emerald-500 to-emerald-600' : 'from-red-500 to-red-600', 
             trend: (stats?.monthly_net_profit || 0) >= 0 ? 'up' : 'down', 
@@ -139,7 +141,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                     })}
                 </div>
 
-           
+                {/* 2. Financial Summary & Quick Actions */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-6">
                         <h3 className="text-lg font-bold mb-4 flex items-center gap-2">
@@ -149,17 +151,24 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800">
                                 <p className="text-xs text-emerald-600 dark:text-emerald-400 uppercase font-semibold mb-1">Total Receivables</p>
-                                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{formatCurrency(financials?.receivables)}</p>
+                                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
+                          
+                                    {formatCurrency(financials?.receivables, 'NPR')}
+                                </p>
                                 <p className="text-xs text-emerald-600/70 mt-1">Unpaid Invoices</p>
                             </div>
                             <div className="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800">
                                 <p className="text-xs text-red-600 dark:text-red-400 uppercase font-semibold mb-1">Total Payables</p>
-                                <p className="text-2xl font-bold text-red-700 dark:text-red-300">{formatCurrency(financials?.payables)}</p>
+                                <p className="text-2xl font-bold text-red-700 dark:text-red-300">
+                                    {formatCurrency(financials?.payables, 'NPR')}
+                                </p>
                                 <p className="text-xs text-red-600/70 mt-1">Unpaid Bills</p>
                             </div>
                             <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800">
                                 <p className="text-xs text-blue-600 dark:text-blue-400 uppercase font-semibold mb-1">Cash Position</p>
-                                <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{formatCurrency(financials?.cash_position)}</p>
+                                <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
+                                    {formatCurrency(financials?.cash_position, 'NPR')}
+                                </p>
                                 <p className="text-xs text-blue-600/70 mt-1">Active Bank Accounts</p>
                             </div>
                         </div>
@@ -190,7 +199,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                     </div>
                 </div>
 
-      
+            
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                     <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
                         {criticalAlerts.map((alert, index) => {
@@ -250,9 +259,8 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                     </div>
                 </div>
 
-      
+        
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {/* Chart */}
                     <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-6">
                             <div>
@@ -269,7 +277,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                                     return (
                                         <div key={i} className="flex-1 flex flex-col items-center gap-2 group">
                                             <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                {formatCurrency(data.revenue)}
+                                                {formatCompactCurrency(data.revenue)}
                                             </div>
                                             <div 
                                                 className="w-full bg-gradient-to-t from-emerald-600 to-emerald-400 hover:from-emerald-700 hover:to-emerald-500 rounded-t-lg transition-all cursor-pointer shadow-md" 
@@ -287,9 +295,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                         )}
                     </div>
 
-      
                     <div className="space-y-6">
-                
                         <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 p-6">
                             <div className="flex items-center justify-between mb-4">
                                 <h3 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -318,7 +324,6 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                             </div>
                         </div>
 
-                
                         <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
                             <div className="flex items-center justify-between mb-4">
                                 <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
@@ -343,7 +348,10 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                                                         <span className="font-semibold">{activity.user}</span> {activity.action.toLowerCase()} {activity.subject}
                                                     </p>
                                                     <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 truncate">{activity.description}</p>
-                                                    <p className="text-[10px] text-gray-400 mt-1">{activity.time}</p>
+                                                    <p className="text-[10px] text-gray-400 mt-1">
+                                           
+                                                        {activity.time} 
+                                                    </p>
                                                 </div>
                                             </div>
                                         );

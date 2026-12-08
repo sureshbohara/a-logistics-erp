@@ -10,7 +10,12 @@ use App\Http\Controllers\Reports\{
     ReceivableAgingController,
     AttendanceSummaryController,
     PayableAgingController,
-    VehicleUtilizationController
+    VehicleUtilizationController,
+    GeneralLedgerController,
+    TrialBalanceController,
+    VatSummaryController,
+    BalanceSheetController,
+    CustomerStatementController
 };
 
 Route::prefix('reports')->name('reports.')->group(function () {
@@ -42,8 +47,42 @@ Route::prefix('reports')->name('reports.')->group(function () {
 
      Route::get('payable-aging', [PayableAgingController::class, 'index'])
         ->name('payable-aging.index');
-
     Route::get('vehicle-utilization', [VehicleUtilizationController::class, 'index'])
         ->name('vehicle-utilization.index');
+
+
+    Route::get('general-ledger', [GeneralLedgerController::class, 'index'])
+        ->name('general-ledger.index');
+    Route::get('general-ledger/export', [GeneralLedgerController::class, 'export'])->name('general-ledger.export');
+
+
+
+    Route::get('trial-balance', [TrialBalanceController::class, 'index'])
+        ->name('trial-balance.index');
+    Route::get('trial-balance/export', [TrialBalanceController::class, 'export'])
+        ->name('trial-balance.export');
+
+
+    Route::get('vat-summary', [VatSummaryController::class, 'index'])
+        ->name('vat-summary.index');
+    Route::get('vat-summary/export', [VatSummaryController::class, 'export'])
+        ->name('vat-summary.export');
+
+
+    Route::get('balance-sheet', [BalanceSheetController::class, 'index'])
+        ->name('balance-sheet.index');
+        
+    Route::get('balance-sheet/export', [BalanceSheetController::class, 'export'])
+        ->name('balance-sheet.export');
+
+
+     Route::get('customer-statement', [CustomerStatementController::class, 'index'])
+        ->name('customer-statement.index');
+        
+    Route::get('customer-statement/export', [CustomerStatementController::class, 'export'])
+        ->name('customer-statement.export');
+        
+    Route::get('customer-statement/{customer}/pdf', [CustomerStatementController::class, 'pdf'])
+        ->name('customer-statement.pdf');
 
 });

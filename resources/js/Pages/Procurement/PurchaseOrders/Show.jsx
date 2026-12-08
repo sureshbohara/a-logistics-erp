@@ -3,7 +3,7 @@ import { Head, Link, router } from '@inertiajs/react';
 import AppLayout from '@/Components/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
-import { FileText, Pencil, Trash2, CheckCircle, Send, User, Calendar, DollarSign, Truck } from 'lucide-react';
+import { FileText, Pencil, Trash2, CheckCircle, Send, User, Calendar, DollarSign, Truck, Eye, Download  } from 'lucide-react';
 import { formatDisplayDate, formatNumber } from '@/Utils/date';
 
 const STATUS_COLORS = {
@@ -70,6 +70,15 @@ export default function PurchaseOrderShow({ purchaseOrder }) {
                         {purchaseOrder.status === 'approved' && (
                             <Button variant="primary" size="md" onClick={handleSend}><Send className="w-4 h-4 mr-1.5" /> Send to Supplier</Button>
                         )}
+
+
+                        <a href={route('procurement.purchase-orders.preview-pdf', purchaseOrder.id)} target="_blank" rel="noopener noreferrer">
+                                <Button variant="outline" size="md"><Eye className="w-4 h-4 mr-1.5" /> Preview PDF</Button>
+                            </a>
+                            <a href={route('procurement.purchase-orders.download-pdf', purchaseOrder.id)}>
+                                <Button variant="primary" size="md"><Download className="w-4 h-4 mr-1.5" /> Download PDF</Button>
+                            </a>
+
                         <Button variant="danger" size="md" onClick={handleDelete}><Trash2 className="w-4 h-4 mr-1.5" /> Delete</Button>
                     </div>
                 </div>

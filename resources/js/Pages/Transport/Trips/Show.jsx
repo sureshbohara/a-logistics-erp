@@ -3,7 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/Components/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
-import { Truck, MapPin, Fuel, FileText, Calendar, Pencil } from 'lucide-react';
+import { Truck, MapPin, Fuel, FileText, Calendar, Pencil, Eye, Download, ArrowLeft } from 'lucide-react';
 
 import OverviewTab from './Tabs/OverviewTab';
 import StopsTab from './Tabs/StopsTab';
@@ -45,6 +45,14 @@ export default function TripShow({ trip, locations = [], currencies = [] }) {
                                 <Pencil className="w-4 h-4 mr-1.5" /> Edit
                             </Button>
                         </Link>
+
+                         <a href={route('transport.trips.preview-pdf', trip.id)} target="_blank" rel="noopener noreferrer">
+                                <Button variant="outline" size="md"><Eye className="w-4 h-4 mr-1.5" /> Preview PDF</Button>
+                            </a>
+                            <a href={route('transport.trips.download-pdf', trip.id)}>
+                                <Button variant="primary" size="md"><Download className="w-4 h-4 mr-1.5" /> Download PDF</Button>
+                            </a>
+                            
                     </div>
                 </div>
 

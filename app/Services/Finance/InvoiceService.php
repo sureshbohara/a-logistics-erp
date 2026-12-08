@@ -9,6 +9,7 @@ use App\Models\Jobs\Job;
 use App\Models\Master\{ChargeCode, PaymentTerm, TaxRate};
 use App\Models\Inventory\InventoryItem;
 use App\Services\BaseService;
+use App\Models\Master\NumberSequence;
 use Illuminate\Support\Facades\{Auth, DB};
 
 class InvoiceService extends BaseService
@@ -32,7 +33,13 @@ class InvoiceService extends BaseService
             $items = $data['items'] ?? [];
             unset($data['items']);
 
-            $data['invoice_number'] = $data['invoice_number'] ?: (new Invoice())->generateNumber('invoice_number');
+            if (empty($data['invoice_number'])) {
+                $data['invoice_number'] = NumberSequence::generate(
+                    Auth::user()->tenant_id,
+                    'invoice'
+                );
+            }
+
             $data['tenant_id'] = Auth::user()->tenant_id;
             $data['created_by'] = Auth::id();
 

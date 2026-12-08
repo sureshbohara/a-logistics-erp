@@ -25,6 +25,7 @@ class ChartOfAccountRequest extends FormRequest
             'is_bank_account' => 'boolean',
             'is_active' => 'boolean',
             'opening_balance' => 'nullable|numeric',
+            'current_balance' => 'nullable|numeric',
             'opening_balance_type' => 'required|in:debit,credit',
             'description' => 'nullable|string',
         ];

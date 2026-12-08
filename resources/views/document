@@ -1,0 +1,194 @@
+#!/bin/bash
+
+# ============================================================
+# RestroNepal - FINAL Complete Setup Script
+# ============================================================
+
+set -e
+
+echo "🚀 RestroNepal Setup Starting..."
+echo ""
+
+# ============================================================
+# 1. CREATE DIRECTORIES
+# ============================================================
+echo "📁 Creating Directories..."
+mkdir -p app/Models/{Master,Branch,Staff,CRM,Table,Menu,Recipe,Inventory,Purchase,Order,Kitchen,Delivery,Billing,Discount,Accounting,Notification,Online,Security}
+mkdir -p app/Http/Controllers/{Auth,Dashboard,Master,Branch,Staff,CRM,Table,Menu,Recipe,Inventory,Purchase,Order,Kitchen,Delivery,Billing,Discount,Accounting,Notification,Online,Reports,Audit}
+mkdir -p app/Http/Requests/{Auth,Master,Branch,Staff,CRM,Table,Menu,Recipe,Inventory,Purchase,Order,Kitchen,Delivery,Billing,Discount,Accounting,Notification,Online,Reports}
+mkdir -p app/Services/{Auth,Master,Branch,Staff,CRM,Table,Menu,Recipe,Inventory,Purchase,Order,Kitchen,Delivery,Billing,Discount,Accounting,Notification,Online,Reports}
+echo "✅ Directories created"
+echo ""
+
+# ============================================================
+# 2. CREATE MODELS
+# ============================================================
+echo "📦 Creating Models..."
+
+# Master (7)
+for m in TaxRate PaymentMethod Currency Unit NumberSequence Setting Location; do php artisan make:model Models/Master/$m -q; done
+# Branch (2)
+for m in Branch BranchSetting; do php artisan make:model Models/Branch/$m -q; done
+# Staff (6)
+for m in Staff Shift StaffShift Attendance Payroll Tip; do php artisan make:model Models/Staff/$m -q; done
+# CRM (5)
+for m in Customer MembershipTier LoyaltyPoint WalletTransaction CustomerFeedback; do php artisan make:model Models/CRM/$m -q; done
+# Table (5)
+for m in Floor Section Table Reservation TableAssignment; do php artisan make:model Models/Table/$m -q; done
+# Menu (9 - Pivot excluded)
+for m in MenuCategory MenuItem MenuItemVariant ModifierGroup Modifier PriceList PriceListItem ComboMeal ComboMealItem; do php artisan make:model Models/Menu/$m -q; done
+# Recipe (4)
+for m in Recipe RecipeIngredient SubRecipe RecipeVariation; do php artisan make:model Models/Recipe/$m -q; done
+# Inventory (9)
+for m in Store Item InventoryBatch InventoryTransaction StockTransfer StockTransferItem StockAdjustment StockAdjustmentItem Wastage; do php artisan make:model Models/Inventory/$m -q; done
+# Purchase (5)
+for m in Supplier PurchaseOrder PurchaseOrderItem GoodsReceiveNote GrnItem; do php artisan make:model Models/Purchase/$m -q; done
+# Order (4)
+for m in Order OrderItem OrderItemModifier OrderTransfer; do php artisan make:model Models/Order/$m -q; done
+# Kitchen (3)
+for m in PreparationCounter KitchenOrder KitchenOrderItem; do php artisan make:model Models/Kitchen/$m -q; done
+# Delivery (3)
+for m in DeliveryZone Rider Delivery; do php artisan make:model Models/Delivery/$m -q; done
+# Billing (5)
+for m in Invoice InvoiceItem Payment Refund CashDrawerSession; do php artisan make:model Models/Billing/$m -q; done
+# Discount (4)
+for m in Discount Coupon CouponRedemption DiscountApproval; do php artisan make:model Models/Discount/$m -q; done
+# Accounting (7)
+for m in AccountGroup Account JournalEntry JournalEntryLine ExpenseCategory Expense FinancialPeriod; do php artisan make:model Models/Accounting/$m -q; done
+# Notification (3 - Fixed: Added Notification model)
+for m in Notification MessageLog Campaign; do php artisan make:model Models/Notification/$m -q; done
+# Online (3)
+for m in QrOrder OnlineOrder ScheduledOrder; do php artisan make:model Models/Online/$m -q; done
+# Security (3)
+for m in ActivityLog AuditTrail Device; do php artisan make:model Models/Security/$m -q; done
+
+echo "✅ Models created"
+echo ""
+
+# ============================================================
+# 3. CREATE CONTROLLERS (Main Entities Only)
+# ============================================================
+echo "🎮 Creating Controllers..."
+
+php artisan make:controller Auth/LoginController -q
+php artisan make:controller Auth/ProfileController -q
+php artisan make:controller Auth/UserController --resource -q
+php artisan make:controller Auth/RoleController --resource -q
+php artisan make:controller Auth/LoginHistoryController -q
+php artisan make:controller Dashboard/DashboardController -q
+
+for c in TaxRate PaymentMethod Currency Unit NumberSequence Setting Location; do php artisan make:controller Master/${c}Controller --resource -q; done
+php artisan make:controller Branch/BranchController --resource -q
+for c in Staff Shift Attendance Payroll Tip; do php artisan make:controller Staff/${c}Controller --resource -q; done
+for c in Customer MembershipTier CustomerFeedback; do php artisan make:controller CRM/${c}Controller --resource -q; done
+for c in Floor Section Table Reservation; do php artisan make:controller Table/${c}Controller --resource -q; done
+for c in MenuCategory MenuItem ModifierGroup Modifier PriceList ComboMeal; do php artisan make:controller Menu/${c}Controller --resource -q; done
+php artisan make:controller Recipe/RecipeController --resource -q
+for c in Store Item InventoryBatch InventoryTransaction StockTransfer StockAdjustment Wastage; do php artisan make:controller Inventory/${c}Controller --resource -q; done
+for c in Supplier PurchaseOrder GoodsReceiveNote; do php artisan make:controller Purchase/${c}Controller --resource -q; done
+php artisan make:controller Order/OrderController --resource -q
+php artisan make:controller Kitchen/PreparationCounterController --resource -q
+php artisan make:controller Kitchen/KitchenOrderController --resource -q
+php artisan make:controller Kitchen/KitchenDisplayController -q
+for c in DeliveryZone Rider Delivery; do php artisan make:controller Delivery/${c}Controller --resource -q; done
+for c in Invoice Payment Refund CashDrawerSession; do php artisan make:controller Billing/${c}Controller --resource -q; done
+for c in Discount Coupon DiscountApproval; do php artisan make:controller Discount/${c}Controller --resource -q; done
+for c in AccountGroup Account JournalEntry ExpenseCategory Expense FinancialPeriod; do php artisan make:controller Accounting/${c}Controller --resource -q; done
+php artisan make:controller Notification/MessageLogController --resource -q
+php artisan make:controller Notification/CampaignController --resource -q
+php artisan make:controller Notification/NotificationController -q
+for c in QrOrder OnlineOrder ScheduledOrder; do php artisan make:controller Online/${c}Controller --resource -q; done
+for c in SalesReport InventoryReport FinancialReport StaffReport KitchenReport DeliveryReport; do php artisan make:controller Reports/${c}Controller -q; done
+for c in AuditLog ActivityLog Device; do php artisan make:controller Audit/${c}Controller --resource -q; done
+
+echo "✅ Controllers created"
+echo ""
+
+# ============================================================
+# 4. CREATE FORM REQUESTS
+# ============================================================
+echo "📝 Creating Form Requests..."
+for r in Login Profile User Role; do php artisan make:request Auth/${r}Request -q; done
+for r in TaxRate PaymentMethod Currency Unit NumberSequence Setting Location; do php artisan make:request Master/${r}Request -q; done
+php artisan make:request Branch/BranchRequest -q
+for r in Staff Shift Attendance Payroll Tip; do php artisan make:request Staff/${r}Request -q; done
+for r in Customer MembershipTier CustomerFeedback; do php artisan make:request CRM/${r}Request -q; done
+for r in Floor Section Table Reservation; do php artisan make:request Table/${r}Request -q; done
+for r in MenuCategory MenuItem ModifierGroup Modifier PriceList ComboMeal; do php artisan make:request Menu/${r}Request -q; done
+php artisan make:request Recipe/RecipeRequest -q
+for r in Store Item InventoryBatch InventoryTransaction StockTransfer StockAdjustment Wastage; do php artisan make:request Inventory/${r}Request -q; done
+for r in Supplier PurchaseOrder GoodsReceiveNote; do php artisan make:request Purchase/${r}Request -q; done
+php artisan make:request Order/OrderRequest -q
+for r in PreparationCounter KitchenOrder; do php artisan make:request Kitchen/${r}Request -q; done
+for r in DeliveryZone Rider Delivery; do php artisan make:request Delivery/${r}Request -q; done
+for r in Invoice Payment Refund CashDrawerSession; do php artisan make:request Billing/${r}Request -q; done
+for r in Discount Coupon DiscountApproval; do php artisan make:request Discount/${r}Request -q; done
+for r in AccountGroup Account JournalEntry ExpenseCategory Expense FinancialPeriod; do php artisan make:request Accounting/${r}Request -q; done
+for r in MessageLog Campaign; do php artisan make:request Notification/${r}Request -q; done
+for r in QrOrder OnlineOrder ScheduledOrder; do php artisan make:request Online/${r}Request -q; done
+for r in SalesReport InventoryReport FinancialReport StaffReport KitchenReport DeliveryReport; do php artisan make:request Reports/${r}Request -q; done
+
+echo "✅ Form Requests created"
+echo ""
+
+# ============================================================
+# 5. CREATE SERVICES (Empty Stubs)
+# ============================================================
+echo "⚙️ Creating Services..."
+for s in Login Profile User Role; do touch app/Services/Auth/${s}Service.php; done
+for s in TaxRate PaymentMethod Currency Unit NumberSequence Setting Location; do touch app/Services/Master/${s}Service.php; done
+touch app/Services/Branch/BranchService.php
+for s in Staff Shift Attendance Payroll Tip; do touch app/Services/Staff/${s}Service.php; done
+for s in Customer MembershipTier CustomerFeedback; do touch app/Services/CRM/${s}Service.php; done
+for s in Floor Section Table Reservation; do touch app/Services/Table/${s}Service.php; done
+for s in MenuCategory MenuItem ModifierGroup Modifier PriceList ComboMeal; do touch app/Services/Menu/${s}Service.php; done
+touch app/Services/Recipe/RecipeService.php
+for s in Store Item InventoryBatch InventoryTransaction StockTransfer StockAdjustment Wastage; do touch app/Services/Inventory/${s}Service.php; done
+for s in Supplier PurchaseOrder GoodsReceiveNote; do touch app/Services/Purchase/${s}Service.php; done
+touch app/Services/Order/OrderService.php
+for s in PreparationCounter KitchenOrder; do touch app/Services/Kitchen/${s}Service.php; done
+for s in DeliveryZone Rider Delivery; do touch app/Services/Delivery/${s}Service.php; done
+for s in Invoice Payment Refund CashDrawerSession; do touch app/Services/Billing/${s}Service.php; done
+for s in Discount Coupon DiscountApproval; do touch app/Services/Discount/${s}Service.php; done
+for s in AccountGroup Account JournalEntry ExpenseCategory Expense FinancialPeriod; do touch app/Services/Accounting/${s}Service.php; done
+for s in MessageLog Campaign; do touch app/Services/Notification/${s}Service.php; done
+for s in QrOrder OnlineOrder ScheduledOrder; do touch app/Services/Online/${s}Service.php; done
+for s in SalesReport InventoryReport FinancialReport StaffReport KitchenReport DeliveryReport; do touch app/Services/Reports/${s}Service.php; done
+
+echo "✅ Services created"
+echo ""
+
+# ============================================================
+# 6. CREATE ROUTE FILES
+# ============================================================
+echo "🛣️ Creating Route files..."
+touch routes/{dashboard,master,branch,staff,crm,table,menu,recipe,inventory,purchase,order,kitchen,delivery,billing,discount,accounting,notification,online,reports}.php
+echo "✅ Route files created"
+echo ""
+
+# ============================================================
+# DONE
+# ============================================================
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "🎉 RestroNepal Setup Complete!"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "📊 Summary:"
+echo "   • Models       : 77 (Pivot table बाहेक)"
+echo "   • Controllers  : 45 (Main entities only)"
+echo "   • Requests     : ~50"
+echo "   • Services     : ~50"
+echo "   • Route files  : 19"
+echo ""
+echo "⚠️ Next Steps:"
+echo "   1. Run: chmod +x setup_restronepal.sh && ./setup_restronepal.sh"
+echo "   2. Ensure all route files are required in routes/web.php"
+echo "   3. Run: php artisan migrate"
+echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+
+
+कसरी चलाउने
+chmod +x setup_restronepal.sh
+./setup_restronepal.sh
+
+php artisan migrate

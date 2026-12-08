@@ -6,7 +6,8 @@ use App\Models\Procurement\SupplierQuotation;
 use App\Models\CRM\Supplier;
 use App\Models\Organization\{Branch, Currency};
 use App\Services\BaseService;
-use Illuminate\Support\Facades\DB;
+use App\Models\Master\NumberSequence;
+use Illuminate\Support\Facades\{Auth, DB};
 use Illuminate\Validation\ValidationException;
 
 class SupplierQuotationService extends BaseService
@@ -23,10 +24,13 @@ class SupplierQuotationService extends BaseService
             $items = $data['items'] ?? [];
             unset($data['items']);
 
-            if (blank($data['quotation_number'] ?? null)) {
-                $data['quotation_number'] = (new SupplierQuotation())->generateNumber('quotation_number');
+            if (empty($data['quotation_number'])) {
+                $data['quotation_number'] = NumberSequence::generate(
+                    Auth::user()->tenant_id,
+                    'quotation'
+                );
             }
-
+            
             $quotation = parent::create($data);
             $this->syncItems($quotation, $items);
             $this->recalculateQuotation($quotation);

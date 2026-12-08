@@ -2,7 +2,8 @@
 
 namespace App\Services\Reports;
 
-use App\Models\Inventory\{InventoryItem, Warehouse};
+use App\Models\Inventory\InventoryItem;
+use App\Models\Inventory\Warehouse;
 use Illuminate\Support\Facades\Auth;
 
 class InventoryValuationService
@@ -11,13 +12,17 @@ class InventoryValuationService
     {
         $tenantId = Auth::user()->tenant_id;
         $warehouseId = $filters['warehouse_id'] ?? null;
+        $hideZeroStock = $filters['hide_zero_stock'] ?? false;
+
         $query = InventoryItem::where('tenant_id', $tenantId)
             ->where('is_active', true)
             ->with('warehouse:id,name')
-            ->when($warehouseId, fn($q) => $q->where('warehouse_id', $warehouseId));
+            ->when($warehouseId, fn($q) => $q->where('warehouse_id', $warehouseId))
+            ->when($hideZeroStock, fn($q) => $q->where('current_stock', '>', 0));
 
         $items = $query->get()->map(function ($item) {
             $totalValue = $item->current_stock * $item->cost_price;
+            
             return [
                 'id' => $item->id,
                 'item_name' => $item->item_name,
@@ -35,8 +40,14 @@ class InventoryValuationService
         $totalValue = $items->sum('total_value');
         $lowStockCount = $items->where('is_low_stock', true)->count();
 
-        $warehouses = Warehouse::where('tenant_id', $tenantId)->where('is_active', true)
-            ->select('id', 'name')->get()->map(fn($w) => ['value' => (string)$w->id, 'label' => $w->name]);
+        $warehouses = Warehouse::where('tenant_id', $tenantId)
+            ->where('is_active', true)
+            ->select('id', 'name')
+            ->get()
+            ->map(fn($w) => [
+                'value' => (string) $w->id, 
+                'label' => $w->name
+            ]);
 
         return [
             'summary' => [

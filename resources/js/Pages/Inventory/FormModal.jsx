@@ -74,7 +74,7 @@ export default function InventoryFormModal({ isOpen, onClose, onSuccess, allItem
                 </div>
 
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-3 gap-4">
 
                 <FormInput label="Warehouse" name="warehouse_id" type="select" value={formData.warehouse_id} onChange={v => setFormData({ ...formData, warehouse_id: v })} error={errors.warehouse_id} options={warehouses} required />
                 
@@ -116,24 +116,21 @@ export default function InventoryFormModal({ isOpen, onClose, onSuccess, allItem
                         </div>
                     )}
                 </div>
-            </div>
+           
+                <FormInput label="Category" name="category" value={formData.category} onChange={v => setFormData({ ...formData, category: v })} error={errors.category} placeholder="e.g., Electronics, Fuel" />
+                <FormInput label="Min. Stock" name="minimum_stock" type="number" step="0.01" value={formData.minimum_stock} onChange={v => setFormData({ ...formData, minimum_stock: Number(v) })} error={errors.minimum_stock} placeholder="Alert level" />
+               
+                 <FormInput label="Unit" name="unit" value={formData.unit} onChange={v => setFormData({ ...formData, unit: v })} error={errors.unit} required placeholder="e.g., Ltrs, Pcs" />
+                  <FormInput label="Transaction Type *" name="type" type="select" value={formData.type} onChange={v => setFormData({ ...formData, type: v })} error={errors.type} options={[{ value: 'in', label: 'Stock IN (Add)' }, { value: 'out', label: 'Stock OUT (Remove)' }, { value: 'adjustment', label: 'Adjustment' }]} required />
+              </div>
 
-                <div className="grid grid-cols-2 gap-4">
-                    <FormInput label="Category" name="category" value={formData.category} onChange={v => setFormData({ ...formData, category: v })} error={errors.category} placeholder="e.g., Electronics, Fuel" />
-                    <FormInput label="Min. Stock" name="minimum_stock" type="number" step="0.01" value={formData.minimum_stock} onChange={v => setFormData({ ...formData, minimum_stock: Number(v) })} error={errors.minimum_stock} placeholder="Alert level" />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                    <FormInput label="Unit" name="unit" value={formData.unit} onChange={v => setFormData({ ...formData, unit: v })} error={errors.unit} required placeholder="e.g., Ltrs, Pcs" />
-                    <FormInput label="Transaction Type *" name="type" type="select" value={formData.type} onChange={v => setFormData({ ...formData, type: v })} error={errors.type} options={[{ value: 'in', label: 'Stock IN (Add)' }, { value: 'out', label: 'Stock OUT (Remove)' }, { value: 'adjustment', label: 'Adjustment' }]} required />
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-3 gap-4">
                     <FormInput label="Quantity" name="quantity" type="number" step="0.01" value={formData.quantity} onChange={v => setFormData({ ...formData, quantity: Number(v) })} error={errors.quantity} required />
                     <FormInput label="Date" name="transaction_date" type="date" value={formData.transaction_date} onChange={v => setFormData({ ...formData, transaction_date: v })} error={errors.transaction_date} required />
+                    <FormInput label="Remarks" name="remarks" type="text"  value={formData.remarks} onChange={v => setFormData({ ...formData, remarks: v })} error={errors.remarks} placeholder="Reason for adjustment..." />
                 </div>
 
-                <FormInput label="Remarks" name="remarks" type="text"  value={formData.remarks} onChange={v => setFormData({ ...formData, remarks: v })} error={errors.remarks} placeholder="Reason for adjustment..." />
+                
 
                 <div className="flex justify-end gap-2 pt-2">
                     <Button type="button" variant="secondary" onClick={onClose}>Cancel</Button>

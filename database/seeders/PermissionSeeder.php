@@ -36,25 +36,27 @@ class PermissionSeeder extends Seeder
             // Procurement
             'procurement', 'purchase_requests', 'supplier_quotations', 'purchase_orders', 'goods_receipts', 'procurement_expenses',
 
-            // Inventory
-            'inventory', 'warehouses',
+            // Inventory 
+            'inventory', 'warehouses', 'material_issues', 'stock_transfers',
 
             // Finance
             'finance', 'accounts', 'chart_of_accounts', 'journal_entries', 'invoices', 'bills', 
             'payments', 'expenses', 'bank_accounts', 'bank_reconciliations', 'expense_claims',
 
             // Master Data
-            'master_data', 'countries', 'currencies', 'locations', 'charge_codes', 'tax_rates', 'payment_terms',
+            'master_data', 'countries', 'currencies', 'locations', 'charge_codes', 'tax_rates', 'payment_terms', 'number_sequences',
 
-            // Reports 
+            // Reports
             'reports', 'job_profitability', 'revenue_cost', 'transport_pl', 'inventory_valuation', 
-            'payroll_summary', 'receivable_aging', 'attendance_summary', 'payable_aging', 'vehicle_utilization',
+            'payroll_summary', 'receivable_aging', 'attendance_summary', 'payable_aging', 'vehicle_utilization','balance_sheet','customer_statement', 
+            'general_ledger','trial_balance','vat_summary',
 
             // Workflow & Approvals
             'approvals', 'pending_approvals', 'approval_history', 'workflows', 'sla',
         ];
 
-        $actions = ['view', 'create', 'edit', 'delete', 'export', 'approve'];
+
+        $actions = ['view', 'create', 'edit', 'delete', 'export', 'approve', 'manage'];
 
         $count = 0;
         foreach ($modules as $module) {

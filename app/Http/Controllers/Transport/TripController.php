@@ -8,7 +8,7 @@ use App\Models\Transport\Trip;
 use App\Services\Transport\TripService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-
+use Barryvdh\DomPDF\Facade\Pdf;
 class TripController extends Controller
 {
     public function __construct(protected TripService $service) {}
@@ -77,4 +77,62 @@ class TripController extends Controller
         ]);
         return back()->with('success', 'Status updated successfully.');
     }
+
+
+
+    public function downloadPdf(Trip $trip){
+        $trip->load([
+            'vehicle', 
+            'driver', 
+            'helper', 
+            'job.customer.addresses',
+            'job.customer.contacts',
+            'shipment.customer.addresses',
+            'shipment.customer.contacts',
+        ]);
+        $company = [
+            'name' => $trip->tenant->name ?? 'Your Company',
+            'address' => $trip->tenant->address ?? '',
+            'pan_number' => $trip->tenant->pan_number ?? '',
+            'phone' => $trip->tenant->phone ?? '',
+            'email' => $trip->tenant->email ?? '',
+        ];
+        $pdf = Pdf::loadView('pdf.trip-sheet', [
+            'trip' => $trip,
+            'company' => $company,
+        ]);
+        $pdf->setPaper('a4', 'portrait');
+        $filename = 'TripSheet-' . $trip->trip_number . '.pdf';
+        
+        return $pdf->download($filename);
+    }
+
+
+    public function previewPdf(Trip $trip){
+        $trip->load([
+            'vehicle', 
+            'driver', 
+            'helper', 
+            'job.customer.addresses',
+            'job.customer.contacts',
+            'shipment.customer.addresses',
+            'shipment.customer.contacts',
+        ]);
+        $company = [
+            'name' => $trip->tenant->name ?? 'Your Company',
+            'address' => $trip->tenant->address ?? '',
+            'pan_number' => $trip->tenant->pan_number ?? '',
+            'phone' => $trip->tenant->phone ?? '',
+            'email' => $trip->tenant->email ?? '',
+        ];
+        $pdf = Pdf::loadView('pdf.trip-sheet', [
+            'trip' => $trip,
+            'company' => $company,
+        ]);
+        $pdf->setPaper('a4', 'portrait');
+        return $pdf->stream('TripSheet-' . $trip->trip_number . '.pdf');
+    }
+
+
+
 }

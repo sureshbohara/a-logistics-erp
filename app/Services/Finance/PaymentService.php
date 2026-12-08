@@ -8,7 +8,7 @@ use App\Models\Organization\{Branch, Currency};
 use App\Services\BaseService;
 use Illuminate\Support\Facades\{Auth, DB};
 use Illuminate\Validation\ValidationException;
-
+use App\Models\Master\NumberSequence;
 class PaymentService extends BaseService
 {
     protected array $searchable = ['payment_number', 'reference_number', 'cheque_number'];
@@ -32,7 +32,14 @@ class PaymentService extends BaseService
             $allocations = $data['allocations'] ?? [];
             unset($data['allocations']);
 
-            $data['payment_number'] = $data['payment_number'] ?? (new Payment())->generateNumber('payment_number');
+            
+             if (empty($data['payment_number'])) {
+                $data['payment_number'] = NumberSequence::generate(
+                    Auth::user()->tenant_id,
+                    'payment'
+                );
+            }
+    
             $data['tenant_id'] = Auth::user()->tenant_id;
             $data['created_by'] = Auth::id();
             $data['status'] = $data['status'] ?? 'draft';

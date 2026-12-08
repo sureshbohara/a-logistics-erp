@@ -21,7 +21,7 @@ class DashboardController extends Controller
         $user = Auth::user();
         $tenantId = $user->tenant_id;
 
-
+       
         $monthlyRevenue = (float) Invoice::where('tenant_id', $tenantId)
             ->whereMonth('invoice_date', Carbon::now()->month)
             ->sum('total_amount');
@@ -32,7 +32,7 @@ class DashboardController extends Controller
 
         $monthlyNetProfit = $monthlyRevenue - $monthlyExpenses;
 
-    
+   
         $stats = [
             'total_jobs' => Job::where('tenant_id', $tenantId)->count(),
             'monthly_revenue' => $monthlyRevenue,
@@ -49,7 +49,7 @@ class DashboardController extends Controller
                 ->where('decision', 'approved')->count(),
         ];
 
-     
+
         $financials = [
             'receivables' => (float) Invoice::where('tenant_id', $tenantId)
                 ->whereIn('status', ['sent', 'partial', 'overdue'])->sum('balance_amount'),
@@ -59,7 +59,7 @@ class DashboardController extends Controller
                 ->where('is_active', true)->sum('current_balance'),
         ];
 
-  
+
         $alerts = [
             'low_stock_items' => InventoryItem::where('tenant_id', $tenantId)
                 ->whereColumn('current_stock', '<=', 'minimum_stock')->count(),
@@ -77,7 +77,7 @@ class DashboardController extends Controller
             'completed' => Job::where('tenant_id', $tenantId)->where('status', 'completed')->count(),
         ];
 
- 
+
         $recentActivities = AuditLog::where('tenant_id', $tenantId)
             ->select('id', 'event', 'subject_type', 'description', 'user_id', 'created_at')
             ->with('user:id,username,email')
@@ -87,8 +87,13 @@ class DashboardController extends Controller
             ->map(function ($log) {
                 $icon = 'check';
                 $color = 'green';
-                if ($log->event === 'deleted') { $icon = 'alert'; $color = 'red'; }
-                elseif ($log->event === 'updated') { $icon = 'dollar'; $color = 'blue'; }
+                if ($log->event === 'deleted') { 
+                    $icon = 'alert'; 
+                    $color = 'red'; 
+                } elseif ($log->event === 'updated') { 
+                    $icon = 'dollar'; 
+                    $color = 'blue'; 
+                }
 
                 return [
                     'id' => $log->id,
@@ -102,7 +107,7 @@ class DashboardController extends Controller
                 ];
             });
 
-     
+       
         $sixMonthsAgo = Carbon::now()->subMonths(5)->startOfMonth();
         $rawInvoices = Invoice::where('tenant_id', $tenantId)
             ->where('invoice_date', '>=', $sixMonthsAgo)
@@ -121,7 +126,7 @@ class DashboardController extends Controller
             ]);
         }
 
-  
+ 
         $topActiveJobs = Job::where('tenant_id', $tenantId)
             ->whereIn('status', ['open', 'in_progress'])
             ->with(['customer:id,company_name'])
@@ -135,6 +140,7 @@ class DashboardController extends Controller
                 'status' => str_replace('_', ' ', ucfirst($job->status)),
             ]);
 
+ 
         return Inertia::render('Dashboard/Index', [
             'stats' => $stats,
             'financials' => $financials,

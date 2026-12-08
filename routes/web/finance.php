@@ -36,6 +36,13 @@ Route::prefix('finance')->name('finance.')->group(function () {
     Route::post('invoices/{invoice}/send', [InvoiceController::class, 'send'])->name('invoices.send');
     Route::post('invoices/{invoice}/mark-paid', [InvoiceController::class, 'markPaid'])->name('invoices.mark-paid');
 
+    Route::get('invoices/{invoice}/download-pdf', [InvoiceController::class, 'downloadPdf'])
+        ->name('invoices.download-pdf');
+        
+    Route::get('invoices/{invoice}/preview-pdf', [InvoiceController::class, 'previewPdf'])
+        ->name('invoices.preview-pdf');
+
+
     Route::resource('credit-notes', CreditNoteController::class);
     Route::post('credit-notes/{creditNote}/apply', [CreditNoteController::class, 'apply'])->name('credit-notes.apply');
 
@@ -49,6 +56,11 @@ Route::prefix('finance')->name('finance.')->group(function () {
     Route::resource('payments', PaymentController::class);
     Route::post('payments/{payment}/confirm', [PaymentController::class, 'confirm'])->name('payments.confirm');
     Route::post('payments/{payment}/reconcile', [PaymentController::class, 'reconcile'])->name('payments.reconcile');
+
+
+    Route::get('payments/{payment}/download-pdf', [PaymentController::class, 'downloadPdf'])->name('payments.download-pdf');
+    Route::get('payments/{payment}/preview-pdf', [PaymentController::class, 'previewPdf'])->name('payments.preview-pdf');
+
 
     Route::resource('expense-categories', ExpenseCategoryController::class);
     Route::post('expense-categories/{expenseCategory}/status', [ExpenseCategoryController::class, 'updateStatus'])->name('expense-categories.status');

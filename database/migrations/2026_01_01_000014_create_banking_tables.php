@@ -104,6 +104,7 @@ return new class extends Migration
             $table->boolean('is_bank_account')->default(false);
             $table->boolean('is_active')->default(true);
             $table->decimal('opening_balance', 18, 2)->default(0);
+            $table->decimal('current_balance', 18, 2)->default(0);
             $table->enum('opening_balance_type', ['debit', 'credit'])->default('debit');
             $table->text('description')->nullable();
             $table->timestamps();

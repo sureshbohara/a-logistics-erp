@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Finance;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\InvoiceRequest;
 use App\Models\Finance\Invoice;
+use App\Models\Finance\BankAccount;
 use App\Services\Finance\InvoiceService;
 use App\Services\Approval\ApprovalService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -103,5 +105,50 @@ class InvoiceController extends Controller
             'balance_amount' => 0
         ]);
         return back()->with('success', 'Invoice marked as paid successfully.');
+    }
+
+
+
+    public function downloadPdf(Invoice $invoice){
+        $invoice->load(['customer','currency','job','items.chargeCode','items.inventoryItem','items.tax']);
+        $company = [
+            'name' => $invoice->tenant->name ?? 'Your Company',
+            'address' => $invoice->tenant->address ?? '',
+            'pan_number' => $invoice->tenant->pan_number ?? '',
+            'vat_number' => $invoice->tenant->vat_number ?? '',
+            'phone' => $invoice->tenant->phone ?? '',
+            'email' => $invoice->tenant->email ?? '',
+        ];
+
+        $defaultBank = BankAccount::where('tenant_id', $invoice->tenant_id)
+            ->where('is_active', true)->with('bank')->first();
+
+        $pdf = Pdf::loadView('pdf.invoice', ['invoice' => $invoice,'company' => $company,'defaultBank' => $defaultBank]);
+
+        $pdf->setPaper('a4', 'portrait');
+        $filename = 'Invoice-' . $invoice->invoice_number . '.pdf';
+        return $pdf->download($filename);
+    }
+
+    
+    public function previewPdf(Invoice $invoice){
+        $invoice->load(['customer','currency','job','items.chargeCode','items.inventoryItem','items.tax']);
+        $company = [
+            'name' => $invoice->tenant->name ?? 'Your Company',
+            'address' => $invoice->tenant->address ?? '',
+            'pan_number' => $invoice->tenant->pan_number ?? '',
+            'vat_number' => $invoice->tenant->vat_number ?? '',
+            'phone' => $invoice->tenant->phone ?? '',
+            'email' => $invoice->tenant->email ?? '',
+        ];
+        $defaultBank = BankAccount::where('tenant_id', $invoice->tenant_id)
+            ->where('is_active', true)->with('bank')->first();
+        $pdf = Pdf::loadView('pdf.invoice', [
+            'invoice' => $invoice,
+            'company' => $company,
+            'defaultBank' => $defaultBank,
+        ]);
+        $pdf->setPaper('a4', 'portrait');
+        return $pdf->stream('Invoice-' . $invoice->invoice_number . '.pdf');
     }
 }

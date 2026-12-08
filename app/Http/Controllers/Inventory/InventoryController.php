@@ -11,15 +11,18 @@ use Illuminate\Support\Facades\Auth;
 
 class InventoryController extends Controller
 {
-    public function __construct(protected InventoryService $inventoryService) {}
+    public function __construct(protected InventoryService $inventoryService) 
+    {
+    }
 
     public function index(Request $request){
         $tenantId = Auth::user()->tenant_id;
         $query = InventoryItem::with('warehouse')
             ->where('tenant_id', $tenantId)
             ->where('is_active', true);
-        if ($request->has('search') && $request->search != '') {
-            $query->where(function($q) use ($request) {
+
+        if ($request->has('search') && $request->search !== '') {
+            $query->where(function ($q) use ($request) {
                 $q->where('item_name', 'like', '%' . $request->search . '%')
                   ->orWhere('item_code', 'like', '%' . $request->search . '%')
                   ->orWhere('category', 'like', '%' . $request->search . '%');
@@ -27,25 +30,35 @@ class InventoryController extends Controller
         }
 
         $items = $query->orderBy('item_name')->paginate(20);
+        
         $allItems = InventoryItem::where('tenant_id', $tenantId)
             ->where('is_active', true)
             ->select('id', 'item_name', 'unit', 'category', 'warehouse_id')
             ->orderBy('item_name')
             ->get()
-            ->map(fn($item) => [
-                'id' => $item->id,
-                'item_name' => $item->item_name,
-                'unit' => $item->unit,
-                'category' => $item->category,
-                'warehouse_id' => (string) $item->warehouse_id,
-            ])
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'item_name' => $item->item_name,
+                    'unit' => $item->unit,
+                    'category' => $item->category,
+                    'warehouse_id' => (string) $item->warehouse_id,
+                ];
+            })
             ->values();
+            
         $warehouses = Warehouse::where('tenant_id', $tenantId)
             ->where('is_active', true)
             ->select('id', 'name')
             ->get()
-            ->map(fn($w) => ['value' => (string)$w->id, 'label' => $w->name])
+            ->map(function ($w) {
+                return [
+                    'value' => (string) $w->id, 
+                    'label' => $w->name
+                ];
+            })
             ->values();
+
         return inertia('Inventory/Index', [
             'items' => $items,
             'allItems' => $allItems,    
@@ -78,18 +91,28 @@ class InventoryController extends Controller
             ->orderBy('transaction_date', 'desc')
             ->orderBy('created_at', 'desc')
             ->get()
-            ->map(fn($t) => [
-                'id' => $t->id,
-                'transaction_type' => $t->transaction_type,
-                'quantity' => $t->quantity,
-                'reference_type' => $t->reference_type,
-                'reference_id' => $t->reference_id,
-                'transaction_date' => $t->transaction_date,
-                'remarks' => $t->remarks,
-                'created_by_name' => $t->createdBy 
-                    ? ($t->createdBy->name ?? trim(($t->createdBy->first_name ?? '') . ' ' . ($t->createdBy->last_name ?? '')) ?: $t->createdBy->email ?? 'Unknown') 
-                    : 'System',
-            ]);
+            ->map(function ($t) {
+                $creatorName = 'System';
+                
+                if ($t->createdBy) {
+                    $firstName = $t->createdBy->first_name ?? '';
+                    $lastName = $t->createdBy->last_name ?? '';
+                    $fullName = trim($firstName . ' ' . $lastName);
+                    
+                    $creatorName = $fullName ?: ($t->createdBy->email ?? 'Unknown');
+                }
+
+                return [
+                    'id' => $t->id,
+                    'transaction_type' => $t->transaction_type,
+                    'quantity' => $t->quantity,
+                    'reference_type' => $t->reference_type,
+                    'reference_id' => $t->reference_id,
+                    'transaction_date' => $t->transaction_date,
+                    'remarks' => $t->remarks,
+                    'created_by_name' => $creatorName,
+                ];
+            });
 
         return response()->json($transactions);
     }

@@ -11,7 +11,9 @@ use Inertia\Inertia;
 
 class ChartOfAccountController extends Controller
 {
-    public function __construct(protected ChartOfAccountService $service) {}
+    public function __construct(protected ChartOfAccountService $service) 
+    {
+    }
 
     public function index(Request $request)
     {

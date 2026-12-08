@@ -16,7 +16,6 @@ class HandleInertiaRequests extends Middleware
 
         $roles = $user ? $user->roles()->pluck('role_name')->toArray() : [];
 
-     
         $permissions = [];
         if ($user) {
             $permissions = $user->roles()
@@ -49,25 +48,21 @@ class HandleInertiaRequests extends Middleware
                     'id'       => $user->id,
                     'username' => $user->username,
                     'email'    => $user->email,
-                    'name'     => $user->employee
-                        ? trim($user->employee->first_name . ' ' . $user->employee->last_name)
-                        : $user->username,
+                    'name'     => $user->employee ? trim($user->employee->first_name . ' ' . $user->employee->last_name) : $user->username,
                     'employee' => $user->employee?->only('id', 'first_name', 'last_name'),
                     'avatar'   => $user->employee?->profile_image ?? null,
                 ] : null,
                 'tenant'              => $user?->tenant?->only('id', 'name', 'code', 'timezone', 'status'),
                 'roles'               => $roles,
-                'permissions'         => $permissions,
+                'permissions'         => $permissions, 
                 'unread_alerts_count' => $unreadAlertsCount,
             ],
-
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error'   => fn () => $request->session()->get('error'),
                 'info'    => fn () => $request->session()->get('info'),
                 'warning' => fn () => $request->session()->get('warning'),
             ],
-
             'app' => [
                 'name'     => config('app.name'),
                 'locale'   => app()->getLocale(),

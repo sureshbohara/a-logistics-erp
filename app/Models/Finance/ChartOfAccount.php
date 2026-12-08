@@ -17,7 +17,7 @@ class ChartOfAccount extends Model
     protected $fillable = [
         'tenant_id', 'parent_id', 'account_code', 'account_name', 'account_type',
         'account_group', 'is_group', 'is_bank_account', 'is_active',
-        'opening_balance', 'opening_balance_type', 'description',
+        'opening_balance','current_balance', 'opening_balance_type', 'description',
         'created_by', 'updated_by',
     ];
 
@@ -26,6 +26,7 @@ class ChartOfAccount extends Model
         'is_bank_account' => 'boolean',
         'is_active' => 'boolean',
         'opening_balance' => 'decimal:2',
+        'current_balance' => 'decimal:2',
         'account_type' => 'string',
         'account_group' => 'string',
         'opening_balance_type' => 'string',

@@ -9,8 +9,8 @@ use App\Models\Shipment\Shipment;
 use App\Services\BaseService;
 use App\Services\Transport\Concerns\CreatesTransportJournalEntry;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\{Auth, DB};
+use App\Models\Master\NumberSequence;
 class TripService extends BaseService
 {
     use CreatesTransportJournalEntry;
@@ -27,7 +27,16 @@ class TripService extends BaseService
     public function create(array $data): Model
     {
         return DB::transaction(function () use ($data) {
-            $data['trip_number'] = $data['trip_number'] ?? (new Trip())->generateNumber('trip_number');
+            if (empty($data['trip_number'])) {
+                $data['trip_number'] = NumberSequence::generate(
+                    Auth::user()->tenant_id,
+                    'trip'
+                );
+            }
+            
+            $data['tenant_id'] = Auth::user()->tenant_id;
+            $data['created_by'] = Auth::id();
+            
             return parent::create($data);
         });
     }
@@ -37,7 +46,7 @@ class TripService extends BaseService
         return DB::transaction(function () use ($model, $data) {
             $previousStatus = $model->status;
 
-            /** @var Trip $model */
+  
             $model = parent::update($model, $data);
 
             if ($previousStatus !== 'completed' && $model->status === 'completed') {

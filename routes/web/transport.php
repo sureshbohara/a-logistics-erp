@@ -28,6 +28,9 @@ Route::prefix('transport')->name('transport.')->group(function () {
     Route::resource('trips', TripController::class);
     Route::post('trips/{trip}/status', [TripController::class, 'updateStatus'])->name('trips.status');
 
+    Route::get('trips/{trip}/download-pdf', [TripController::class, 'downloadPdf'])->name('trips.download-pdf');
+    Route::get('trips/{trip}/preview-pdf', [TripController::class, 'previewPdf'])->name('trips.preview-pdf');
+
 
     Route::prefix('trips/{trip}')->name('trips.')->group(function () {
         Route::resource('stops', TripStopController::class)->parameters(['stops' => 'stop'])->only(['store', 'update', 'destroy']);

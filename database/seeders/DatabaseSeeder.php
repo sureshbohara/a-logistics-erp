@@ -20,12 +20,12 @@ class DatabaseSeeder extends Seeder
             DesignationSeeder::class,
             EmployeeSeeder::class,
 
-              // ── Phase 4: Auth & Security ──────────────────
+            // ── Phase 3: Auth & Security ──────────────────
             PermissionSeeder::class,
             RoleSeeder::class,
             UserSeeder::class,
 
-            // ── Phase 3: Tenant-Scoped Master ─────────────
+            // ── Phase 4: Tenant-Scoped Master ─────────────
             PaymentTermSeeder::class,
             TaxRateSeeder::class,
             ChargeCodeSeeder::class,       
@@ -37,25 +37,38 @@ class DatabaseSeeder extends Seeder
             WorkingHourSeeder::class,
             ApprovalWorkflowSeeder::class,
 
-          
-
             // ── Phase 5: CRM ──────────────────────────────
             CustomerSeeder::class,
             SupplierSeeder::class,
 
-            // ── Phase 6: Finance ──────────────────────────
+            // ── Phase 6: Finance & Accounting ─────────────
             ChartOfAccountSeeder::class,
             AccountingPeriodSeeder::class,
             BankAccountSeeder::class,
             WarehouseSeeder::class,
             JobSeeder::class,
+
+            // Module-specific Chart of Accounts
             TransportChartOfAccountsSeeder::class,
-            VehiclesSeeder::class,
-            DriversSeeder::class,
             ShipmentChartOfAccountsSeeder::class,
             CustomsChartOfAccountsSeeder::class,
             ProcurementChartOfAccountsSeeder::class,
 
+            // ── Phase 7: Transport Module ─────────────────
+            VehiclesSeeder::class,      
+            DriversSeeder::class,     
+            TripSeeder::class,            
+            ShipmentSeeder::class,     
+
+            // ── Phase 8: Customs Module ───────────────────
+            CustomsCaseSeeder::class,     
+
+            // ── Phase 9: Procurement Module ───────────────
+            PurchaseRequestSeeder::class,   
+            SupplierQuotationSeeder::class,  
+            PurchaseOrderSeeder::class,       
+
+            // ── Phase 10: HR & Payroll ────────────────────
             SalaryComponentSeeder::class,
             LeaveTypeSeeder::class,
             PayrollTestSeeder::class,

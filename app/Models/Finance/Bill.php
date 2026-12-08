@@ -69,9 +69,10 @@ class Bill extends Model
     public function items(): HasMany { return $this->hasMany(BillItem::class); }
     
 
+ 
     public function payments(): MorphToMany
     {
-        return $this->morphToMany(Payment::class, 'document', 'payment_allocations', 'document_id', 'payment_id');
+        return $this->morphToMany(Payment::class, 'document', 'payment_allocations');
     }
 
     protected function getSequenceDocumentType(): string { return 'bill'; }

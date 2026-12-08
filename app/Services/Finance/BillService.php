@@ -5,7 +5,7 @@ namespace App\Services\Finance;
 use App\Models\Finance\{Bill, BillItem, JournalEntry, JournalEntryLine};
 use App\Models\CRM\Supplier;
 use App\Models\Organization\{Branch, Currency};
-use App\Models\Master\{ChargeCode, PaymentTerm, TaxRate};
+use App\Models\Master\{ChargeCode, PaymentTerm, TaxRate, NumberSequence};
 use App\Models\Inventory\InventoryItem;
 use App\Models\Jobs\Job;
 use App\Models\Procurement\PurchaseOrder;
@@ -29,7 +29,13 @@ class BillService extends BaseService
             $items = $data['items'] ?? [];
             unset($data['items']);
 
-            $data['bill_number'] = $data['bill_number'] ?: (new Bill())->generateNumber('bill_number');
+            if (empty($data['bill_number'])) {
+                $data['bill_number'] = NumberSequence::generate(
+                    Auth::user()->tenant_id,
+                    'bill'
+                );
+            }
+            
             $data['tenant_id'] = Auth::user()->tenant_id;
             $data['created_by'] = Auth::id();
             

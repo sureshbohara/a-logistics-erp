@@ -123,6 +123,18 @@ return new class extends Migration
             $table->unique(['trip_id', 'sequence']);
         });
 
+         Schema::create('trip_status_histories', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->foreignUuid('tenant_id')->constrained('tenants')->cascadeOnDelete();
+            $table->foreignUuid('trip_id')->constrained('trips')->cascadeOnDelete(); 
+            $table->string('previous_status')->nullable();
+            $table->string('new_status');
+            $table->foreignUuid('changed_by')->nullable()->constrained('users')->nullOnDelete();
+            $table->text('remarks')->nullable();
+            $table->timestamp('changed_at');
+            $table->timestamps();
+        });
+
         Schema::create('vehicle_assignments', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid('tenant_id')->constrained('tenants')->cascadeOnDelete();
@@ -289,6 +301,7 @@ return new class extends Migration
         Schema::dropIfExists('vehicle_assignments');
         Schema::dropIfExists('trip_stops');
         Schema::dropIfExists('trips');
+        Schema::dropIfExists('trip_status_histories');
         Schema::dropIfExists('drivers');
         Schema::dropIfExists('vehicles');
     }

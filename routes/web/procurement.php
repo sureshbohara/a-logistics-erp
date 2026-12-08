@@ -27,6 +27,12 @@ Route::prefix('procurement')->name('procurement.')->group(function () {
     Route::post('purchase-orders/{purchaseOrder}/approve', [PurchaseOrderController::class, 'approve'])->name('purchase-orders.approve');
     Route::post('purchase-orders/{purchaseOrder}/send', [PurchaseOrderController::class, 'send'])->name('purchase-orders.send');
 
+
+    Route::get('purchase-orders/{purchaseOrder}/download-pdf', [PurchaseOrderController::class, 'downloadPdf'])
+    ->name('purchase-orders.download-pdf');
+    Route::get('purchase-orders/{purchaseOrder}/preview-pdf', [PurchaseOrderController::class, 'previewPdf'])
+    ->name('purchase-orders.preview-pdf');
+
     // Goods Receipts
     Route::resource('goods-receipts', GoodsReceiptController::class);
     Route::post('goods-receipts/{goodsReceipt}/confirm', [GoodsReceiptController::class, 'confirm'])->name('goods-receipts.confirm');
