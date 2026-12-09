@@ -3,10 +3,14 @@ import { Head, router } from '@inertiajs/react';
 import AppLayout from '@/Components/Layouts/AppLayout';
 import Breadcrumb from '@/Components/Shared/Breadcrumb';
 import Button from '@/Components/Shared/Button';
-import { Bell, Search, Trash2, ChevronLeft, ChevronRight, CheckCheck } from 'lucide-react';
+import { Bell, Search, Trash2, ChevronLeft, ChevronRight, CheckCheck, Info, AlertTriangle, AlertCircle, CheckCircle2 } from 'lucide-react';
 
-
-import { SEVERITY_META } from '@/constants/options';
+const SEVERITY_META = {
+    info: { icon: Info, bg: 'bg-blue-100 dark:bg-blue-900/30', border: 'border-blue-200 dark:border-blue-800', text: 'text-blue-600 dark:text-blue-400' },
+    success: { icon: CheckCircle2, bg: 'bg-emerald-100 dark:bg-emerald-900/30', border: 'border-emerald-200 dark:border-emerald-800', text: 'text-emerald-600 dark:text-emerald-400' },
+    warning: { icon: AlertTriangle, bg: 'bg-amber-100 dark:bg-amber-900/30', border: 'border-amber-200 dark:border-amber-800', text: 'text-amber-600 dark:text-amber-400' },
+    danger: { icon: AlertCircle, bg: 'bg-red-100 dark:bg-red-900/30', border: 'border-red-200 dark:border-red-800', text: 'text-red-600 dark:text-red-400' },
+};
 
 export default function AlertsIndex({ alerts, filters = {} }) {
     const [search, setSearch] = useState(filters.search || '');
@@ -35,7 +39,7 @@ export default function AlertsIndex({ alerts, filters = {} }) {
     };
 
     const handleMarkRead = (id) => {
-        router.post(route('notifications.alerts.mark-read', id), {}, { preserveScroll: true });
+        router.post(route('notifications.alerts.mark-read', { alert: id }), {}, { preserveScroll: true });
     };
 
     const handleMarkAllRead = () => {
@@ -46,7 +50,7 @@ export default function AlertsIndex({ alerts, filters = {} }) {
 
     const handleDelete = (id, title) => {
         if (confirm(`Delete notification "${title}"?`)) {
-            router.delete(route('notifications.alerts.destroy', id), { preserveScroll: true });
+            router.delete(route('notifications.alerts.destroy', { alert: id }), { preserveScroll: true });
         }
     };
 
@@ -119,7 +123,6 @@ export default function AlertsIndex({ alerts, filters = {} }) {
                 <div className="card divide-y divide-gray-200 dark:divide-slate-700">
                     {alertList.length > 0 ? (
                         alertList.map((alert) => {
-                     
                             const meta = SEVERITY_META[alert.severity] || SEVERITY_META.info;
                             const Icon = meta.icon;
                             const isUnread = !alert.read_at;

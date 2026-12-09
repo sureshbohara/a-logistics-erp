@@ -3,17 +3,29 @@
 namespace App\Services\Notification;
 
 use App\Models\Notification\NotificationLog;
-use App\Services\BaseService;
+use Illuminate\Support\Facades\Auth;
 
-class NotificationLogService extends BaseService
+class NotificationLogService
 {
-    protected array $searchable = ['recipient', 'subject'];
-    protected array $filterable = ['status', 'channel'];
-    protected array $relations  = ['user'];
-    protected string $defaultSort = 'created_at';
-
-    protected function model(): string
+    public function getAll(array $filters = [])
     {
-        return NotificationLog::class;
+        $query = NotificationLog::where('tenant_id', Auth::user()->tenant_id)->with('user');
+
+        if (!empty($filters['search'])) {
+            $query->where(function ($q) use ($filters) {
+                $q->where('subject', 'like', '%' . $filters['search'] . '%')
+                  ->orWhere('recipient', 'like', '%' . $filters['search'] . '%');
+            });
+        }
+
+        if (!empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (!empty($filters['channel'])) {
+            $query->where('channel', $filters['channel']);
+        }
+
+        return $query->orderBy('created_at', 'desc')->paginate(15);
     }
 }

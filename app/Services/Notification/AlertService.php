@@ -3,60 +3,57 @@
 namespace App\Services\Notification;
 
 use App\Models\Notification\Alert;
-use App\Services\BaseService;
 use Illuminate\Support\Facades\Auth;
 
-class AlertService extends BaseService
+class AlertService
 {
-    protected array $filterable = ['severity', 'alert_type', 'user_id'];
-    protected string $defaultSort = 'created_at';
-
-    protected function model(): string
+    public function getForCurrentUser(array $filters = [])
     {
-        return Alert::class;
-    }
+        $query = Alert::where('user_id', Auth::id())->with('source');
 
-    public function getForCurrentUser(array $filters = [], int $perPage = 20)
-    {
-        return Alert::query()
-            ->forCurrentUser()
-            ->active()
-            ->when($filters['severity'] ?? null, fn ($q, $s) => $q->severity($s))
-            ->when(($filters['read'] ?? null) === 'unread', fn ($q) => $q->unread())
-            ->when(($filters['read'] ?? null) === 'read', fn ($q) => $q->read())
-            ->when($filters['search'] ?? null, fn ($q, $s) =>
-                $q->where(fn ($sub) =>
-                    $sub->where('title', 'like', "%{$s}%")
-                        ->orWhere('message', 'like', "%{$s}%")
-                )
-            )
-            ->latest()
-            ->paginate($perPage)
-            ->withQueryString();
-    }
-
-    public function markRead(Alert $alert): Alert
-    {
-        if (is_null($alert->read_at)) {
-            $alert->update(['read_at' => now()]);
+        if (!empty($filters['search'])) {
+            $query->where(function ($q) use ($filters) {
+                $q->where('title', 'like', '%' . $filters['search'] . '%')
+                  ->orWhere('message', 'like', '%' . $filters['search'] . '%');
+            });
         }
-        return $alert->refresh();
-    }
 
-    public function markAllRead(): int
-    {
-        return Alert::forCurrentUser()->unread()->update(['read_at' => now()]);
+        if (!empty($filters['severity'])) {
+            $query->where('severity', $filters['severity']);
+        }
+
+        if (!empty($filters['read'])) {
+            if ($filters['read'] === 'unread') {
+                $query->whereNull('read_at');
+            } elseif ($filters['read'] === 'read') {
+                $query->whereNotNull('read_at');
+            }
+        }
+
+        return $query->orderBy('created_at', 'desc')->paginate(15);
     }
 
     public function createAlert(array $data): Alert
     {
         $data['tenant_id'] = $data['tenant_id'] ?? Auth::user()->tenant_id;
-        $data['user_id']   = $data['user_id']   ?? Auth::id();
-        return parent::create($data);
+        $data['user_id'] = $data['user_id'] ?? Auth::id();
+        return Alert::create($data);
     }
 
-    public function getUnreadCount(): int
+    public function markRead(Alert $alert): void
     {
-        return Alert::forCurrentUser()->unread()->active()->count();
+        $alert->update(['read_at' => now()]);
+    }
+
+    public function markAllRead(): int
+    {
+        return Alert::where('user_id', Auth::id())
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+    }
+
+    public function delete(Alert $alert): void
+    {
+        $alert->delete();
     }
 }

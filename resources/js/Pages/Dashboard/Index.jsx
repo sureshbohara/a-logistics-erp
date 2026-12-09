@@ -7,8 +7,7 @@ import {
     PieChart, Zap, ArrowRight, Activity
 } from 'lucide-react';
 import AppLayout from '@/Components/Layouts/AppLayout';
-
-import { formatCurrency, formatRelativeTime } from '@/Utils/date';
+import { formatCurrency } from '@/Utils/date';
 
 const formatCompactCurrency = (amount) => {
     if (amount === null || amount === undefined) return 'NPR 0';
@@ -21,69 +20,16 @@ const formatCompactCurrency = (amount) => {
 export default function Dashboard({ stats, financials, alerts, jobStats, recentActivities, chartData, topActiveJobs }) {
     
     const primaryStats = [
-        { 
-            name: 'Total Jobs', 
-            value: stats?.total_jobs || 0, 
-            subtitle: 'Across all branches', 
-            icon: Package, 
-            color: 'from-blue-500 to-blue-600', 
-            trend: 'up', trendValue: 'Active' 
-        },
-        { 
-            name: 'Monthly Revenue', 
-            value: formatCompactCurrency(stats?.monthly_revenue), 
-            subtitle: 'This month', 
-            icon: DollarSign, 
-            color: 'from-emerald-500 to-emerald-600', 
-            trend: 'up', trendValue: '+8.2%' 
-        },
-        { 
-            name: 'Net Profit', 
-            value: formatCompactCurrency(stats?.monthly_net_profit), 
-            subtitle: `Exp: ${formatCompactCurrency(stats?.monthly_expenses)}`, 
-            icon: TrendingUp, 
-            color: (stats?.monthly_net_profit || 0) >= 0 ? 'from-emerald-500 to-emerald-600' : 'from-red-500 to-red-600', 
-            trend: (stats?.monthly_net_profit || 0) >= 0 ? 'up' : 'down', 
-            trendValue: (stats?.monthly_net_profit || 0) >= 0 ? 'Profitable' : 'Loss' 
-        },
-        { 
-            name: 'Pending Approvals', 
-            value: stats?.pending_approvals || 0, 
-            subtitle: `${stats?.approved_today || 0} approved by you today`, 
-            icon: ClipboardCheck, 
-            color: 'from-purple-500 to-purple-600', 
-            trend: 'down', trendValue: 'Action needed' 
-        },
+        { name: 'Total Jobs', value: stats?.total_jobs || 0, subtitle: 'Across all branches', icon: Package, color: 'from-blue-500 to-blue-600', trend: 'up', trendValue: 'Active' },
+        { name: 'Monthly Revenue', value: formatCompactCurrency(stats?.monthly_revenue), subtitle: 'This month', icon: DollarSign, color: 'from-emerald-500 to-emerald-600', trend: 'up', trendValue: '+8.2%' },
+        { name: 'Net Profit', value: formatCompactCurrency(stats?.monthly_net_profit), subtitle: `Exp: ${formatCompactCurrency(stats?.monthly_expenses)}`, icon: TrendingUp, color: (stats?.monthly_net_profit || 0) >= 0 ? 'from-emerald-500 to-emerald-600' : 'from-red-500 to-red-600', trend: (stats?.monthly_net_profit || 0) >= 0 ? 'up' : 'down', trendValue: (stats?.monthly_net_profit || 0) >= 0 ? 'Profitable' : 'Loss' },
+        { name: 'Pending Approvals', value: stats?.pending_approvals || 0, subtitle: `${stats?.approved_today || 0} approved by you today`, icon: ClipboardCheck, color: 'from-purple-500 to-purple-600', trend: 'down', trendValue: 'Action needed' },
     ];
 
     const criticalAlerts = [
-        { 
-            title: 'Low Stock Items', 
-            value: alerts?.low_stock_items || 0, 
-            subtitle: 'Needs immediate restock', 
-            icon: AlertCircle, 
-            color: 'red', 
-            link: route('inventory.index'), 
-            linkText: 'View Stock' 
-        },
-        { 
-            title: 'Pending POs', 
-            value: alerts?.pending_pos || 0, 
-            subtitle: 'Awaiting your approval', 
-            icon: FileText, 
-            color: 'blue', 
-            link: route('procurement.purchase-orders.index'), 
-            linkText: 'Review' 
-        },
-        { 
-            title: 'In Transit', 
-            value: alerts?.in_transit_shipments || 0, 
-            subtitle: 'Shipments on the way', 
-            icon: Package, 
-            color: 'amber', 
-            link: route('shipment.index'), 
-            linkText: 'Track' 
-        },
+        { title: 'Low Stock Items', value: alerts?.low_stock_items || 0, subtitle: 'Needs immediate restock', icon: AlertCircle, color: 'red', link: route('inventory.index'), linkText: 'View Stock' },
+        { title: 'Pending POs', value: alerts?.pending_pos || 0, subtitle: 'Awaiting your approval', icon: FileText, color: 'blue', link: route('procurement.purchase-orders.index'), linkText: 'Review' },
+        { title: 'In Transit', value: alerts?.in_transit_shipments || 0, subtitle: 'Shipments on the way', icon: Package, color: 'amber', link: route('shipment.index'), linkText: 'Track' },
     ];
 
     const colorMap = {
@@ -151,24 +97,17 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-100 dark:border-emerald-800">
                                 <p className="text-xs text-emerald-600 dark:text-emerald-400 uppercase font-semibold mb-1">Total Receivables</p>
-                                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">
-                          
-                                    {formatCurrency(financials?.receivables, 'NPR')}
-                                </p>
+                                <p className="text-2xl font-bold text-emerald-700 dark:text-emerald-300">{formatCurrency(financials?.receivables, 'NPR')}</p>
                                 <p className="text-xs text-emerald-600/70 mt-1">Unpaid Invoices</p>
                             </div>
                             <div className="p-4 rounded-xl bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800">
                                 <p className="text-xs text-red-600 dark:text-red-400 uppercase font-semibold mb-1">Total Payables</p>
-                                <p className="text-2xl font-bold text-red-700 dark:text-red-300">
-                                    {formatCurrency(financials?.payables, 'NPR')}
-                                </p>
+                                <p className="text-2xl font-bold text-red-700 dark:text-red-300">{formatCurrency(financials?.payables, 'NPR')}</p>
                                 <p className="text-xs text-red-600/70 mt-1">Unpaid Bills</p>
                             </div>
                             <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800">
                                 <p className="text-xs text-blue-600 dark:text-blue-400 uppercase font-semibold mb-1">Cash Position</p>
-                                <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">
-                                    {formatCurrency(financials?.cash_position, 'NPR')}
-                                </p>
+                                <p className="text-2xl font-bold text-blue-700 dark:text-blue-300">{formatCurrency(financials?.cash_position, 'NPR')}</p>
                                 <p className="text-xs text-blue-600/70 mt-1">Active Bank Accounts</p>
                             </div>
                         </div>
@@ -199,7 +138,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                     </div>
                 </div>
 
-            
+                {/* 3. Critical Alerts & Job Stats */}
                 <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
                     <div className="lg:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-4">
                         {criticalAlerts.map((alert, index) => {
@@ -259,7 +198,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                     </div>
                 </div>
 
-        
+                {/* 4. Revenue Chart, Top Jobs & Activity */}
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                     <div className="lg:col-span-2 bg-white dark:bg-slate-800 rounded-xl border border-gray-200 dark:border-slate-700 shadow-sm p-6">
                         <div className="flex items-center justify-between mb-6">
@@ -348,10 +287,7 @@ export default function Dashboard({ stats, financials, alerts, jobStats, recentA
                                                         <span className="font-semibold">{activity.user}</span> {activity.action.toLowerCase()} {activity.subject}
                                                     </p>
                                                     <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5 truncate">{activity.description}</p>
-                                                    <p className="text-[10px] text-gray-400 mt-1">
-                                           
-                                                        {activity.time} 
-                                                    </p>
+                                                    <p className="text-[10px] text-gray-400 mt-1">{activity.time}</p>
                                                 </div>
                                             </div>
                                         );

@@ -8,7 +8,8 @@ use App\Http\Controllers\Master\{
     HsCodeController,
     ChargeCodeController,
     NumberSequenceController, 
-    SettingController
+    SettingController,
+    DocumentController
 };
 
 Route::prefix('master')->name('master.')->group(function () {
@@ -32,6 +33,14 @@ Route::prefix('master')->name('master.')->group(function () {
 
    Route::get('settings', [SettingController::class, 'index'])->name('settings.index');
    Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
+
+
+   Route::prefix('documents')->name('documents.')->group(function () {
+    Route::get('/', [DocumentController::class, 'index'])->name('index');
+    Route::get('{document}/download', [DocumentController::class, 'download'])->name('download');
+    Route::get('{document}/preview', [DocumentController::class, 'preview'])->name('preview');
+    Route::delete('{document}', [DocumentController::class, 'destroy'])->name('destroy');
+ });
 
    
 });

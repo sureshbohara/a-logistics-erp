@@ -5,7 +5,9 @@ namespace App\Services\Jobs;
 use App\Models\Jobs\Job;
 use App\Models\CRM\Customer;
 use App\Models\Organization\{Branch, Country, Currency, Employee};
+use App\Models\Auth\User;
 use App\Services\BaseService;
+use App\Services\Notification\NotificationService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +19,8 @@ class JobService extends BaseService
     protected string $defaultSort = 'job_date';
     protected string $defaultDirection = 'desc';
 
+    public function __construct(protected NotificationService $notificationService){}
+
     protected function model(): string
     {
         return Job::class;
@@ -26,14 +30,35 @@ class JobService extends BaseService
     {
         return DB::transaction(function () use ($data) {
             $data['tenant_id'] = Auth::user()->tenant_id;
-
             if (empty($data['job_number'])) {
                 $data['job_number'] = (new Job())->generateNumber('job_number', 'JOB');
             }
-
-            return parent::create($data);
+            $job = parent::create($data);
+            if (!empty($data['assigned_employee_id'])) {
+                $user = User::where('employee_id', $data['assigned_employee_id'])->first();
+                if ($user) {
+                    $this->notificationService->notifyJobAssignment($user, $job);
+                }
+            }
+            return $job;
         });
     }
+
+
+
+    public function update(\Illuminate\Database\Eloquent\Model $model, array $data): \Illuminate\Database\Eloquent\Model
+    {
+        $oldAssignedId = $model->assigned_employee_id ?? null;
+        $job = parent::update($model, $data);
+        if (!empty($data['assigned_employee_id']) && $data['assigned_employee_id'] !== $oldAssignedId) {
+            $user = User::where('employee_id', $data['assigned_employee_id'])->first();
+            if ($user) {
+                $this->notificationService->notifyJobAssignment($user, $job);
+            }
+        }
+        return $job;
+    }
+
 
     public function getDropdownData(): array
     {

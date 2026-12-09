@@ -118,6 +118,7 @@ export const menuItems = [
       { name: 'Tax Rates', href: 'master.tax-rates.index', icon: Percent, permission: 'view_tax_rates' },
       { name: 'Payment Terms', href: 'master.payment-terms.index', icon: Timer, permission: 'view_payment_terms' },
       { name: 'Number Sequences', href: 'master.number-sequences.index', icon: TrendingUp, permission: 'view_number_sequences' },
+      { name: 'Document Manager', href: 'master.documents.index', icon: FileText,},
     ],
   },
 

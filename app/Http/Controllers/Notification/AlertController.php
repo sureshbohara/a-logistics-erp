@@ -14,12 +14,12 @@ class AlertController extends Controller
 {
     public function __construct(protected AlertService $service) {}
 
-    public function recent(){
+    public function recent()
+    {
         $userId = Auth::id();
         
-        $unreadCount = Alert::where('user_id', $userId)
-            ->whereNull('read_at')
-            ->count();
+        $unreadCount = Alert::where('user_id', $userId)->whereNull('read_at')->count();
+        
         $alerts = Alert::where('user_id', $userId)
             ->orderBy('created_at', 'desc')
             ->limit(5)
@@ -29,7 +29,7 @@ class AlertController extends Controller
                     'id' => $alert->id,
                     'title' => $alert->title,
                     'message' => $alert->message,
-                    'priority' => $alert->severity ?? 'normal', 
+                    'priority' => $alert->severity ?? 'info', 
                     'is_read' => !is_null($alert->read_at),
                     'created_at' => $alert->created_at->diffForHumans(),
                 ];
@@ -41,37 +41,43 @@ class AlertController extends Controller
         ]);
     }
 
-    public function index(Request $request){
+    public function index(Request $request)
+    {
         return Inertia::render('Notification/Alerts/Index', [
             'alerts'  => $this->service->getForCurrentUser($request->all()),
             'filters' => $request->only('search', 'severity', 'read'),
         ]);
     }
 
-    public function show(Alert $alert){
+    public function show(Alert $alert)
+    {
         abort_unless($alert->user_id === Auth::id(), 403);
         return Inertia::render('Notification/Alerts/Show', ['alert' => $alert]);
     }
 
-    public function store(AlertRequest $request){
+    public function store(AlertRequest $request)
+    {
         $this->service->createAlert($request->validated());
-        return back()->with('success', 'Alert created.');
+        return back()->with('success', 'Alert created successfully.');
     }
 
-    public function destroy(Alert $alert){
+    public function destroy(Alert $alert)
+    {
         abort_unless($alert->user_id === Auth::id(), 403);
         $this->service->delete($alert);
-        return back()->with('success', 'Alert deleted.');
+        return back()->with('success', 'Alert deleted successfully.');
     }
 
-    public function markRead(Alert $alert){
+    public function markRead(Alert $alert)
+    {
         abort_unless($alert->user_id === Auth::id(), 403);
         $this->service->markRead($alert);
         return back();
     }
 
-    public function markAllRead(){
+    public function markAllRead()
+    {
         $count = $this->service->markAllRead();
-        return back()->with('success', $count > 0 ? "{$count} marked as read." : 'No unread notifications.');
+        return back()->with('success', $count > 0 ? "{$count} notifications marked as read." : 'No unread notifications.');
     }
 }

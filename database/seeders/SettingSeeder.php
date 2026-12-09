@@ -3,44 +3,84 @@
 namespace Database\Seeders;
 
 use App\Models\Master\Setting;
+use App\Models\Auth\Tenant;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class SettingSeeder extends Seeder
 {
     public function run(): void
     {
-        $tenantId = \App\Models\Auth\Tenant::first()?->id;
-        if (!$tenantId) return;
+        $tenant = Tenant::first();
 
-        $defaults = [
-            ['group' => 'general', 'key' => 'app_name', 'value' => 'Nexus ERP', 'type' => 'string'],
-            ['group' => 'general', 'key' => 'app_logo', 'value' => '', 'type' => 'string'],
-            ['group' => 'general', 'key' => 'app_favicon', 'value' => '', 'type' => 'string'],
-            ['group' => 'general', 'key' => 'date_format', 'value' => 'Y-m-d', 'type' => 'string'],
-            ['group' => 'general', 'key' => 'currency_symbol_position', 'value' => 'before', 'type' => 'string'],
+        if (!$tenant) {
+            $this->command->error('❌ Run TenantSeeder first!');
+            return;
+        }
 
-            ['group' => 'mail', 'key' => 'mail_host', 'value' => 'smtp.mailtrap.io', 'type' => 'string'],
-            ['group' => 'mail', 'key' => 'mail_port', 'value' => '587', 'type' => 'int'],
-            ['group' => 'mail', 'key' => 'mail_username', 'value' => '', 'type' => 'string'],
-            ['group' => 'mail', 'key' => 'mail_from_address', 'value' => 'noreply@example.com', 'type' => 'string'],
+        $settings = [
+            // General Settings
+            ['general', 'company_name', 'Logiify ERP', 'string'],
+            ['general', 'company_tagline', 'Simplifying Logistics, Amplifying Growth', 'string'],
+            ['general', 'company_email', 'info@logiify.com', 'string'],
+            ['general', 'company_phone', '+977-1-4XXXXXX', 'string'],
+            ['general', 'company_address', 'Kathmandu, Nepal', 'string'],
+            ['general', 'company_website', 'https://logiify.com', 'string'],
+            ['general', 'logo_path', '', 'string'],
+            ['general', 'favicon_path', '', 'string'],
+            ['general', 'default_timezone', 'Asia/Kathmandu', 'string'],
+            ['general', 'default_language', 'en', 'string'],
 
-            ['group' => 'finance', 'key' => 'invoice_due_days', 'value' => '30', 'type' => 'int'],
-            ['group' => 'finance', 'key' => 'tax_inclusive', 'value' => '0', 'type' => 'bool'],
-            ['group' => 'finance', 'key' => 'fiscal_year_start', 'value' => '07-16', 'type' => 'string'],
+            // Finance Settings
+            ['finance', 'default_currency', 'NPR', 'string'],
+            ['finance', 'default_tax_rate', '13', 'int'],
+            ['finance', 'invoice_prefix', 'INV-', 'string'],
+            ['finance', 'bill_prefix', 'BILL-', 'string'],
+            ['finance', 'pan_number', '', 'string'],
+            ['finance', 'vat_number', '', 'string'],
+            ['finance', 'bank_name', 'Nepal Bank Limited', 'string'],
+            ['finance', 'bank_account_name', 'Logiify ERP Pvt Ltd', 'string'],
+            ['finance', 'bank_account_number', '', 'string'],
+            ['finance', 'bank_branch', 'Kathmandu', 'string'],
 
-            ['group' => 'notification', 'key' => 'email_notifications', 'value' => '1', 'type' => 'bool'],
-            ['group' => 'notification', 'key' => 'sms_notifications', 'value' => '0', 'type' => 'bool'],
+            // Mail Settings
+            ['mail', 'mail_driver', 'smtp', 'string'],
+            ['mail', 'mail_host', 'smtp.gmail.com', 'string'],
+            ['mail', 'mail_port', '587', 'int'],
+            ['mail', 'mail_username', '', 'string'],
+            ['mail', 'mail_from_address', 'noreply@logiify.com', 'string'],
+            ['mail', 'mail_from_name', 'Logiify ERP', 'string'],
 
-            ['group' => 'security', 'key' => 'session_timeout_minutes', 'value' => '120', 'type' => 'int'],
-            ['group' => 'security', 'key' => 'password_min_length', 'value' => '8', 'type' => 'int'],
-            ['group' => 'security', 'key' => 'enable_2fa', 'value' => '0', 'type' => 'bool'],
+            // Notification Settings
+            ['notification', 'email_notifications', '1', 'bool'],
+            ['notification', 'sms_notifications', '0', 'bool'],
+            ['notification', 'low_stock_alert', '1', 'bool'],
+            ['notification', 'invoice_due_alert', '1', 'bool'],
+
+            // Security Settings
+            ['security', 'password_min_length', '8', 'int'],
+            ['security', 'require_uppercase', '1', 'bool'],
+            ['security', 'require_number', '1', 'bool'],
+            ['security', 'session_timeout', '60', 'int'],
+            ['security', 'two_factor_auth', '0', 'bool'],
         ];
 
-        foreach ($defaults as $s) {
+        foreach ($settings as [$group, $key, $value, $type]) {
             Setting::updateOrCreate(
-                ['tenant_id' => $tenantId, 'group' => $s['group'], 'key' => $s['key']],
-                ['value' => $s['value'], 'type' => $s['type'], 'is_public' => false]
+                [
+                    'tenant_id' => $tenant->id,
+                    'group' => $group,
+                    'key' => $key,
+                ],
+                [
+                    'id' => Str::uuid(),
+                    'value' => $value,
+                    'type' => $type,
+                    'is_public' => in_array($key, ['company_name', 'company_email', 'logo_path', 'favicon_path']),
+                ]
             );
         }
+
+        $this->command->info('✅ Settings seeded! Total: ' . count($settings));
     }
 }

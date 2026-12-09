@@ -77,7 +77,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                         <div className="w-9 h-9 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-lg flex items-center justify-center shadow-lg shadow-emerald-500/20">
                             <Building2 className="w-5 h-5 text-white" />
                         </div>
-                        <span className="text-lg font-bold text-white tracking-tight">A-Logistics ERP</span>
+                        <span className="text-lg font-bold text-white tracking-tight">Logiify ERP</span>
                     </div>
                     <button onClick={() => setIsOpen(false)} className="lg:hidden p-1.5 hover:bg-slate-800 rounded-lg transition-colors text-slate-400 hover:text-white">
                         <X className="w-5 h-5" />

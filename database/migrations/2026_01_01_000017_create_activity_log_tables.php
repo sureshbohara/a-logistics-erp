@@ -51,7 +51,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('tenant_id')->constrained('tenants')->cascadeOnDelete();
             $table->foreignUuid('user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->string('channel', 50);
+            $table->string('channel', 50); // email, sms
             $table->string('recipient');
             $table->string('subject')->nullable();
             $table->text('body')->nullable();

@@ -44,7 +44,7 @@ class PermissionSeeder extends Seeder
             'payments', 'expenses', 'bank_accounts', 'bank_reconciliations', 'expense_claims',
 
             // Master Data
-            'master_data', 'countries', 'currencies', 'locations', 'charge_codes', 'tax_rates', 'payment_terms', 'number_sequences',
+            'master_data', 'countries', 'currencies', 'locations', 'charge_codes', 'tax_rates', 'payment_terms', 'number_sequences','documents',
 
             // Reports
             'reports', 'job_profitability', 'revenue_cost', 'transport_pl', 'inventory_valuation', 

@@ -18,7 +18,6 @@ export default function Header({ setSidebarOpen }) {
     const notifRef = useRef(null);
     const user = auth?.user;
 
-
     const userName = user?.name || user?.username || user?.email || 'User';
     const userInitial = userName.charAt(0).toUpperCase();
 
@@ -34,7 +33,7 @@ export default function Header({ setSidebarOpen }) {
             setNotifications(Array.isArray(data.notifications) ? data.notifications : []);
             setUnreadCount(Number(data.unread_count || 0));
         } catch (e) {
-            
+            console.error('Failed to load notifications', e);
         } finally {
             setLoadingNotif(false);
         }
@@ -61,8 +60,9 @@ export default function Header({ setSidebarOpen }) {
 
     const handleLogout = () => router.post(route('logout'));
 
+ 
     const handleMarkRead = (id) => {
-        router.post(route('notifications.read', { alert: id }), {}, {
+        router.post(route('notifications.alerts.mark-read', { alert: id }), {}, {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => loadNotifications(),
@@ -70,53 +70,39 @@ export default function Header({ setSidebarOpen }) {
     };
 
     const handleMarkAllRead = () => {
-        router.post(route('notifications.read-all'), {}, {
+        router.post(route('notifications.alerts.mark-all-read'), {}, {
             preserveScroll: true,
             preserveState: true,
             onSuccess: () => loadNotifications(),
         });
     };
 
+
     const priorityDot = {
-        high: 'bg-red-500',
-        normal: 'bg-blue-500',
-        low: 'bg-gray-400',
+        info: 'bg-blue-500',
+        success: 'bg-emerald-500',
+        warning: 'bg-amber-500',
+        danger: 'bg-red-500',
+        normal: 'bg-blue-500', 
     };
 
     return (
         <header className="sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-gray-200 dark:border-slate-700 shadow-sm transition-colors duration-200">
             <div className="flex items-center justify-between h-16 px-4 lg:px-6">
-
-             
                 <div className="flex items-center flex-1 gap-4">
-                    <button
-                        onClick={() => setSidebarOpen(true)}
-                        className="p-2 text-gray-600 dark:text-gray-300 rounded-lg lg:hidden hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
-                    >
+                    <button onClick={() => setSidebarOpen(true)} className="p-2 text-gray-600 dark:text-gray-300 rounded-lg lg:hidden hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
                         <Menu className="w-6 h-6" />
                     </button>
-                    
                     <GlobalSearchModal />
                 </div>
 
-             
                 <div className="flex items-center space-x-2 lg:space-x-4">
-                  
-                    <button
-                        onClick={() => setIsDark(!isDark)}
-                        className="p-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
-                        title="Toggle Theme"
-                    >
+                    <button onClick={() => setIsDark(!isDark)} className="p-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Theme">
                         {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
                     </button>
 
-                
                     <div className="relative" ref={notifRef}>
-                        <button
-                            onClick={() => { setShowNotifications(!showNotifications); setShowUserMenu(false); }}
-                            className="relative p-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
-                            title="Notifications"
-                        >
+                        <button onClick={() => { setShowNotifications(!showNotifications); setShowUserMenu(false); }} className="relative p-2 text-gray-600 dark:text-gray-300 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors" title="Notifications">
                             <Bell className="w-5 h-5" />
                             {unreadCount > 0 && (
                                 <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-red-500 text-white text-[10px] font-bold rounded-full">
@@ -168,7 +154,6 @@ export default function Header({ setSidebarOpen }) {
                                     )}
                                 </div>
 
-                            
                                 <Link href={route('notifications.alerts.index')} onClick={() => setShowNotifications(false)} className="block px-4 py-2.5 text-center text-sm font-medium text-emerald-600 hover:bg-gray-50 dark:hover:bg-slate-700 border-t border-gray-100 dark:border-slate-700">
                                     View all notifications
                                 </Link>
@@ -176,22 +161,14 @@ export default function Header({ setSidebarOpen }) {
                         )}
                     </div>
 
-                 
                     <div className="relative" ref={userRef}>
-                        <button
-                            onClick={() => { setShowUserMenu(!showUserMenu); setShowNotifications(false); }}
-                            className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors"
-                        >
+                        <button onClick={() => { setShowUserMenu(!showUserMenu); setShowNotifications(false); }} className="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-slate-800 transition-colors">
                             <div className="w-8 h-8 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-full flex items-center justify-center text-white font-semibold text-sm shadow-sm">
                                 {userInitial}
                             </div>
                             <div className="hidden lg:block text-left">
-                                <p className="text-sm font-medium text-gray-900 dark:text-white leading-tight">
-                                    {userName}
-                                </p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400">
-                                    {user?.role || 'Admin'}
-                                </p>
+                                <p className="text-sm font-medium text-gray-900 dark:text-white leading-tight">{userName}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">{user?.role || 'Admin'}</p>
                             </div>
                             <ChevronDown className="w-4 h-4 text-gray-400 hidden lg:block" />
                         </button>
@@ -205,16 +182,13 @@ export default function Header({ setSidebarOpen }) {
                                         {user?.role || 'Admin'}
                                     </span>
                                 </div>
-
                                 <Link href={route('profile.edit')} onClick={() => setShowUserMenu(false)} className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
                                     <User className="w-4 h-4 mr-3 text-gray-400" /> Profile Settings
                                 </Link>
                                 <Link href={route('profile.password')} onClick={() => setShowUserMenu(false)} className="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition-colors">
                                     <Key className="w-4 h-4 mr-3 text-gray-400" /> Change Password
                                 </Link>
-
                                 <div className="my-1 border-t border-gray-100 dark:border-slate-700"></div>
-
                                 <button onClick={handleLogout} className="flex items-center w-full px-4 py-2 text-sm text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">
                                     <LogOut className="w-4 h-4 mr-3" /> Logout
                                 </button>
