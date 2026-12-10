@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Services;
+namespace App\Services\Notification;
 
 use App\Jobs\SendNotificationEmail;
 use App\Models\Notification\{Alert, NotificationLog};
